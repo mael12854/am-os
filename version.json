@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "date": "2026-12-17",
-  "notes": ["Première version d'A&M OS"]
+  "notes": ["Google et Duolingo retirés du Store (ils s'ouvraient dans un autre onglet)"]
 }
