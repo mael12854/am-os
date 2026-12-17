@@ -1,5 +1,5 @@
 {
-  "version": "1.1.5",
+  "version": "1.1.6",
   "date": "2026-12-17",
-  "notes": ["La barre de notification vide ne s'affiche plus en haut en plein écran"]
+  "notes": ["Boutons de l'installation et clavier du code plus fiables sur les vieux téléphones","Plus de cadre jaune autour des boutons","Les erreurs s'affichent à l'écran"]
 }
