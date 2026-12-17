@@ -181,6 +181,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 /* ===== liquid glass ===== */
 .widget,#dock,.prof,.pk,#toast,.qb,.cbtn,.tbig{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12));-webkit-backdrop-filter:blur(var(--gb,14px)) saturate(190%) brightness(1.08);backdrop-filter:blur(var(--gb,14px)) saturate(190%) brightness(1.08);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -1.5px 1px rgba(255,255,255,.14),inset 0 0 22px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.2)}
 #dock,.widget{backdrop-filter:url(#lgf) blur(var(--gb,12px)) saturate(190%) brightness(1.08)}
+#device.nolgf #dock,#device.nolgf .widget{backdrop-filter:blur(var(--gb,12px)) saturate(190%) brightness(1.08)}
 .widget::after,#dock::after,.prof::after,.pk::after,.qb::after,.cbtn::after,.tbig::after,.ico::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;background:radial-gradient(130% 70% at var(--lx,25%) var(--ly,0%),rgba(255,255,255,.42),rgba(255,255,255,0) 48%)}
 .ico::after{background:radial-gradient(120% 70% at var(--lx,25%) var(--ly,0%),rgba(255,255,255,.5),rgba(255,255,255,0) 50%),linear-gradient(180deg,rgba(255,255,255,0) 60%,rgba(0,0,0,.12))}
 .ico{border:1px solid rgba(255,255,255,.25);position:relative;overflow:hidden}
@@ -456,7 +457,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 <script>
 window.onerror=function(m,src,l,c){try{var t=document.getElementById("toast");if(t){t.textContent="Erreur : "+m+" (ligne "+l+")";t.className="show";setTimeout(function(){t.className=""},8000)}}catch(e){}return false};
 (function(){
-var VERSION = "1.1.6";
+var VERSION = "1.1.7";
 
 /* ---------- stockage ---------- */
 var S = {
@@ -1357,6 +1358,7 @@ document.addEventListener("click",function(e){if(e.target.closest(".app,.tile,.p
 var ACCENTS={orange:"#ff6a3d",bleu:"#2f80ed",vert:"#2fb36d",rose:"#e8456b",or:"#d99a1e"};
 function applyPrefs(){
   var d=$("device").classList;
+  if(N)d.add("nolgf");
   var tog=function(c,on){if(on)d.add(c);else d.remove(c)};
   tog("nolabels",!S.get(key("labels"),true));
   tog("nowidget",!S.get(key("widget"),true));

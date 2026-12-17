@@ -1,5 +1,5 @@
 {
-  "version": "1.1.6",
+  "version": "1.1.7",
   "date": "2026-12-17",
-  "notes": ["Boutons de l'installation et clavier du code plus fiables sur les vieux téléphones","Plus de cadre jaune autour des boutons","Les erreurs s'affichent à l'écran"]
+  "notes": ["Launcher : dock et widget sans bande claire sur les vieux téléphones","Boutons de l'installation et clavier du code plus fiables","Plus de cadre jaune autour des boutons"]
 }
