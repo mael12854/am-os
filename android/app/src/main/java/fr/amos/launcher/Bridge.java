@@ -3,6 +3,11 @@ package fr.amos.launcher;
 import android.Manifest;
 import android.app.ActivityManager;
 import android.app.NotificationManager;
+import android.app.KeyguardManager;
+import android.app.AppOpsManager;
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
+import android.os.Process;
 import android.bluetooth.BluetoothAdapter;
 import android.content.ComponentName;
 import android.content.Context;
@@ -72,7 +77,7 @@ public class Bridge {
     }
 
     // ---------- général ----------
-    @JavascriptInterface public String version() { return "1.1.0"; }
+    @JavascriptInterface public String version() { return "1.2.0"; }
     @JavascriptInterface public String isLauncher() {
         Intent i = new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_HOME);
         ResolveInfo r = act.getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
@@ -221,6 +226,7 @@ public class Bridge {
             case "lang": action = Settings.ACTION_LOCALE_SETTINGS; break;
             case "security": action = Settings.ACTION_SECURITY_SETTINGS; break;
             case "dev": action = Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS; break;
+            case "usage": action = Settings.ACTION_USAGE_ACCESS_SETTINGS; break;
             case "writesettings": {
                 try {
                     act.startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + act.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -379,6 +385,91 @@ public class Bridge {
             o.put("uptime", SystemClock.elapsedRealtime());
             return o.toString();
         } catch (Exception e) { return "{}"; }
+    }
+
+    // ---------- écran de verrouillage Android ----------
+    /** "none" = déverrouillé, "swipe" = verrouillé sans code, "secure" = code / empreinte Android */
+    @JavascriptInterface public String keyguard() {
+        KeyguardManager km = (KeyguardManager) act.getSystemService(Context.KEYGUARD_SERVICE);
+        if (km == null || !km.isKeyguardLocked()) return "none";
+        return km.isKeyguardSecure() ? "secure" : "swipe";
+    }
+    @JavascriptInterface public String androidLockSecure() {
+        KeyguardManager km = (KeyguardManager) act.getSystemService(Context.KEYGUARD_SERVICE);
+        return km != null && km.isDeviceSecure() ? "1" : "0";
+    }
+    /** Retire l'écran de verrouillage Android (demande le code / l'empreinte Android s'il y en a un). */
+    @JavascriptInterface public void dismissKeyguard(final String id) {
+        act.runOnUiThread(() -> {
+            KeyguardManager km = (KeyguardManager) act.getSystemService(Context.KEYGUARD_SERVICE);
+            if (km == null || !km.isKeyguardLocked()) { cb(id, "true"); return; }
+            if (Build.VERSION.SDK_INT >= 26) {
+                km.requestDismissKeyguard(act, new KeyguardManager.KeyguardDismissCallback() {
+                    @Override public void onDismissSucceeded() { cb(id, "true"); }
+                    @Override public void onDismissCancelled() { cb(id, "false"); }
+                    @Override public void onDismissError() { cb(id, "false"); }
+                });
+            } else {
+                act.getWindow().addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+                cb(id, "true");
+            }
+        });
+    }
+
+    // ---------- apps récentes (vraies apps Android) ----------
+    @JavascriptInterface public String usageAccess() {
+        try {
+            AppOpsManager ops = (AppOpsManager) act.getSystemService(Context.APP_OPS_SERVICE);
+            int mode = ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), act.getPackageName());
+            return mode == AppOpsManager.MODE_ALLOWED ? "1" : "0";
+        } catch (Exception e) { return "0"; }
+    }
+    /** Apps utilisées récemment (dernières `hours` heures), les plus récentes d'abord. */
+    @JavascriptInterface public void recentApps(final String id, final int hours) {
+        bg.execute(() -> {
+            try {
+                UsageStatsManager um = (UsageStatsManager) act.getSystemService(Context.USAGE_STATS_SERVICE);
+                long now = System.currentTimeMillis(), from = now - Math.max(1, hours) * 3600000L;
+                List<UsageStats> stats = um.queryUsageStats(UsageStatsManager.INTERVAL_BEST, from, now);
+                PackageManager pm = act.getPackageManager();
+                // apps qui ont un écran d'accueil à exclure (launchers) et apps lançables
+                Intent home = new Intent(Intent.ACTION_MAIN); home.addCategory(Intent.CATEGORY_HOME);
+                java.util.Set<String> homes = new java.util.HashSet<>();
+                for (ResolveInfo r : pm.queryIntentActivities(home, 0)) homes.add(r.activityInfo.packageName);
+                java.util.Map<String, UsageStats> best = new java.util.HashMap<>();
+                if (stats != null) for (UsageStats u : stats) {
+                    if (u.getLastTimeUsed() < from || u.getTotalTimeInForeground() <= 0) continue;
+                    UsageStats b = best.get(u.getPackageName());
+                    if (b == null || u.getLastTimeUsed() > b.getLastTimeUsed()) best.put(u.getPackageName(), u);
+                }
+                java.util.List<UsageStats> list = new java.util.ArrayList<>(best.values());
+                Collections.sort(list, (a, b) -> Long.compare(b.getLastTimeUsed(), a.getLastTimeUsed()));
+                JSONArray arr = new JSONArray();
+                for (UsageStats u : list) {
+                    String pkg = u.getPackageName();
+                    if (pkg.equals(act.getPackageName()) || homes.contains(pkg) || pkg.equals("com.android.systemui")) continue;
+                    Intent li = pm.getLaunchIntentForPackage(pkg);
+                    if (li == null) continue;
+                    JSONObject o = new JSONObject();
+                    ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+                    o.put("n", pm.getApplicationLabel(ai).toString());
+                    o.put("p", pkg);
+                    o.put("c", li.getComponent() != null ? li.getComponent().getClassName() : "");
+                    o.put("t", u.getLastTimeUsed());
+                    o.put("i", iconFor(pkg, pm.getApplicationIcon(ai)));
+                    arr.put(o);
+                    if (arr.length() >= 15) break;
+                }
+                cb(id, arr.toString());
+            } catch (Exception e) { cb(id, "null"); }
+        });
+    }
+    /** Arrête une app en arrière-plan (comme la fermer depuis les apps récentes). */
+    @JavascriptInterface public String killApp(String pkg) {
+        try {
+            ((ActivityManager) act.getSystemService(Context.ACTIVITY_SERVICE)).killBackgroundProcesses(pkg);
+            return "1";
+        } catch (Exception e) { return "0"; }
     }
 
     // ---------- notifications système ----------
