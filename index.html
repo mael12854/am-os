@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Playfair+Display:ital,wght@1,700&family=Fraunces:ital,wght@1,700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Allura;src:url(allura.woff2) format("woff2");font-display:swap}
 :root{--ink:#fff;--glass:rgba(255,255,255,.16);--sheet:#f4f2ee;--sheet-ink:#15171a;--accent:#ff6a3d;--muted:#8a8f98}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#000}
@@ -162,7 +163,14 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 .steps{display:grid;grid-template-columns:repeat(5,8px);gap:8px;margin-bottom:22px}
 .steps i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
 .steps i.on{background:#fff}
-.hellos{font-size:52px;font-weight:700;height:64px;transition:opacity .4s}
+.hellos{width:100%;max-width:360px;height:130px;margin-bottom:6px}
+.hellos svg{width:100%;height:100%;overflow:visible}
+.hw{font-family:Allura,'Segoe Script','Brush Script MT',cursive;font-size:128px;fill:#fff;animation:hwout .6s 3.2s forwards}
+.hwr{transform:scaleX(0);transform-box:fill-box;transform-origin:left center;animation:hwwipe 2.2s cubic-bezier(.55,.05,.35,1) .1s forwards}
+.hwpen{fill:#fff;filter:drop-shadow(0 0 6px rgba(255,255,255,.9));opacity:0;animation:hwpen 2.2s cubic-bezier(.55,.05,.35,1) .1s forwards}
+@keyframes hwwipe{to{transform:scaleX(1)}}
+@keyframes hwpen{0%{opacity:.9}90%{opacity:.9}100%{opacity:0;transform:translateX(var(--pw,0px))}}
+@keyframes hwout{to{opacity:0;transform:translateY(-6px)}}
 .prog{width:220px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:26px 0 10px}
 .prog i{display:block;height:100%;width:0;background:#fff;transition:width .25s}
 
@@ -232,7 +240,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 #status svg{width:16px;height:16px}
 #shadeBg{position:absolute;top:0;right:0;bottom:0;left:0;z-index:70;background:rgba(4,8,16,.35);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);opacity:0;pointer-events:none;transition:opacity .3s}
 #shadeBg.show{opacity:1;pointer-events:auto}
-#shade{position:absolute;left:0;right:0;top:0;z-index:71;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;transform:translateY(-105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);max-height:100%;overflow:auto;color:#fff}
+#shade{position:absolute;left:0;right:0;top:0;z-index:71;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;transform:translateY(-105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);max-height:100%;overflow:auto;color:#fff}
 #shade.c1,#shade.c2{transform:none}
 .shh{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 6px 12px}
 .shh .t{font-size:17px;font-weight:600}
@@ -264,7 +272,8 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 .nlist{margin-top:14px}
 #shade.c2 .nlist{display:none}
 .nsec{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 8px;font-size:15px;font-weight:600}
-.ncard{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:14px;border-radius:24px;margin-bottom:8px;align-items:start}
+.ncard{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:14px 40px 14px 14px;border-radius:24px;margin-bottom:8px;align-items:start;transition:transform .25s,opacity .25s;touch-action:pan-y}
+.ncard.gone{transform:translateX(110%)!important;opacity:0}
 .ncard .ico{width:42px;height:42px;border-radius:12px;box-shadow:none}
 .ncard small{font-size:12.5px;opacity:.75}
 .ncard b{display:block;font-size:15px;margin:1px 0}
@@ -275,7 +284,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 .tedit .sec{color:rgba(255,255,255,.75);margin:14px 4px 8px}
 .tedit .tile{position:relative}
 .tedit .tile em{position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:#15233d;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:16px;line-height:1;z-index:2}
-.ncard,.tile,.bright,.shfoot button,.nclear{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.1),0 6px 20px rgba(0,0,0,.15)}
+.ncard,.tile,.bright,.shfoot button,.nclear{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08) 55%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.1),0 6px 20px rgba(0,0,0,.15)}
 .ncard::after,.tile::after,.bright::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;background:radial-gradient(130% 70% at var(--lx,25%) var(--ly,0%),rgba(255,255,255,.3),rgba(255,255,255,0) 48%)}
 #dim{position:absolute;top:0;right:0;bottom:0;left:0;z-index:97;background:#000;opacity:0;pointer-events:none}
 #night{position:absolute;top:0;right:0;bottom:0;left:0;z-index:96;background:#ff8a00;mix-blend-mode:multiply;opacity:0;pointer-events:none;transition:opacity .4s}
@@ -442,7 +451,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 
 <script>
 (function(){
-var VERSION = "1.1.1";
+var VERSION = "1.1.3";
 
 /* ---------- stockage ---------- */
 var S = {
@@ -894,7 +903,9 @@ var pendingUpdate=null;
 function newer(a,b){a=a.split(".").map(Number);b=b.split(".").map(Number);for(var i=0;i<3;i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false}return false}
 function checkUpdate(){
   return fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(v){
-    pendingUpdate=newer(v.version,VERSION)?v:null;refreshHome();
+    pendingUpdate=newer(v.version,VERSION)?v:null;
+    ["mael","abel"].forEach(function(u){var k=u+".notifs",L=S.get(k,[]),L2=L.filter(function(n){return !(n.a==="set"&&n.t==="Mise à jour disponible"&&(!pendingUpdate||n.x.indexOf(pendingUpdate.version)<0))});if(L2.length!==L.length)S.set(k,L2)});
+    refreshHome();if(shadeState)renderShade();
     if(pendingUpdate&&S.get("notifiedUpd","")!==v.version){S.set("notifiedUpd",v.version);notify("set","Mise à jour disponible","A&M OS "+v.version+" est prêt à être installé.")}
   }).catch(function(){});
 }
@@ -1087,7 +1098,7 @@ function notify(appId,title,text,forUser){
   L.unshift({a:appId,t:title,x:text||"",d:Date.now()});if(L.length>40)L.length=40;S.set(k,L);
   if(u!==user)return;
   refreshHome();if(shadeState)renderShade();
-  if(DND||!S.get("banners",true))return;
+  if(DND||!S.get("banners",true)||shadeState)return;
   var b=$("banner");b.innerHTML=icoHtml(appId)+'<div><b></b><p></p></div>';b.querySelector("b").textContent=title;b.querySelector("p").textContent=text||"";
   b.className="show";if(navigator.vibrate)navigator.vibrate(60);clearTimeout(bt);bt=setTimeout(function(){b.className=""},3800);
   b.onclick=function(){b.className="";if(!isLocked())openApp(appId)};
@@ -1162,15 +1173,26 @@ function renderShade(){
 }
 function shadeNotifs(L){
   var SY=(N&&SYSN)?SYSN:[],h="";
-  if(SY.length)h+='<div class="nsec"><span>Téléphone</span></div>'+SY.map(function(n,i){return '<div class="ncard" style="position:relative"><button data-sn="'+i+'" style="display:contents;color:#fff;text-align:left">'+sysIco(n)+'<div style="min-width:0;padding-right:26px"><small>'+esc(n.a)+" · "+ago(n.d)+'</small><b>'+esc(n.t||n.a)+'</b><p>'+esc(n.x)+'</p></div></button>'+(n.clear?'<button class="nx" data-snx="'+i+'" aria-label="Effacer">×</button>':'')+'</div>'}).join("");
+  if(SY.length)h+='<div class="nsec"><span>Téléphone</span></div>'+SY.map(function(n,i){return '<div class="ncard" data-sc="'+i+'"><button data-sn="'+i+'" style="display:contents;color:#fff;text-align:left">'+sysIco(n)+'<div style="min-width:0;padding-right:26px"><small>'+esc(n.a)+" · "+ago(n.d)+'</small><b>'+esc(n.t||n.a)+'</b><p>'+esc(n.x)+'</p></div></button>'+(n.clear?'<button class="nx" data-snx="'+i+'" aria-label="Effacer">×</button>':'')+'</div>'}).join("");
   if(N&&SYSN===null)h+='<button class="ncard" id="nAcc" style="width:100%;text-align:left;color:#fff">'+icoHtml("set")+'<div><b>Voir les notifications du téléphone</b><p>Autorise A&amp;M OS à les lire (WhatsApp, SMS…)</p></div></button>';
-  if(L.length)h+='<div class="nsec"><span>A&amp;M OS</span></div>'+L.map(function(n,i){var a=app(n.a);return '<button class="ncard" data-n="'+i+'" style="width:100%;text-align:left;color:#fff">'+icoHtml(n.a)+'<div><small>'+esc(a?a.name:"Système")+" · "+ago(n.d)+'</small><b>'+esc(n.t)+'</b><p>'+esc(n.x)+'</p></div></button>'}).join("");
+  if(L.length)h+='<div class="nsec"><span>A&amp;M OS</span></div>'+L.map(function(n,i){var a=app(n.a);return '<div class="ncard" data-nc="'+i+'"><button data-n="'+i+'" style="display:contents;color:#fff;text-align:left">'+icoHtml(n.a)+'<div style="min-width:0"><small>'+esc(a?a.name:"Système")+" · "+ago(n.d)+'</small><b>'+esc(n.t)+'</b><p>'+esc(n.x)+'</p></div></button><button class="nx" data-nx="'+i+'" aria-label="Effacer">×</button></div>'}).join("");
   if(SY.length||L.length)h+='<button class="nclear" id="nClr">Tout effacer</button>';
   else if(!(N&&SYSN===null))h+='<div class="nempty">Aucune notification</div>';
   return h;
 }
+function dismissLocal(i,el){var go=function(){var L=notifs();L.splice(i,1);S.set(key("notifs"),L);refreshHome();renderShade()};if(el){el.classList.add("gone");setTimeout(go,230)}else go()}
+function dismissSys(i,el){var it=SYSN&&SYSN[i];if(!it)return;nget("notifDismiss",it.k);var go=function(){SYSN.splice(i,1);renderShade()};if(el){el.classList.add("gone");setTimeout(go,230)}else go()}
+/* glisser une notification sur le côté pour l'effacer */
+(function(){var c=null,x0=0,y0=0,dx=0,horiz=null;
+  $("shade").addEventListener("touchstart",function(e){var n=e.target.closest(".ncard");if(!n||(!n.hasAttribute("data-nc")&&!n.hasAttribute("data-sc")))return;c=n;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;horiz=null;c.style.transition="none"},{passive:true});
+  $("shade").addEventListener("touchmove",function(e){if(!c)return;var mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;if(horiz===null&&(Math.abs(mx)>8||Math.abs(my)>8))horiz=Math.abs(mx)>Math.abs(my);if(horiz){dx=mx;c.style.transform="translateX("+dx+"px)";c.style.opacity=String(Math.max(.2,1-Math.abs(dx)/300))}},{passive:true});
+  $("shade").addEventListener("touchend",function(){if(!c)return;var el=c;c=null;el.style.transition="";
+    if(horiz&&Math.abs(dx)>90){swiped=Date.now();if(el.hasAttribute("data-nc"))dismissLocal(+el.getAttribute("data-nc"),el);else dismissSys(+el.getAttribute("data-sc"),el)}
+    else{el.style.transform="";el.style.opacity=""}},{passive:true});
+})();
+var swiped=0;
 function applyBright(){if(N){$("dim").style.opacity=0;nget("setBrightness",BRIGHT);return}$("dim").style.opacity=((100-BRIGHT)/100*0.75).toFixed(2)}
-function openShade(n){loadSys();shadeState=n;editTiles=false;$("shadeBg").className="show";renderShade()}
+function openShade(n){loadSys();shadeState=n;editTiles=false;$("banner").className="";clearTimeout(bt);$("shadeBg").className="show";renderShade()}
 function closeShade(){shadeState=0;editTiles=false;$("shadeBg").className="";$("shade").className=""}
 $("shadeBg").addEventListener("click",closeShade);
 $("status").addEventListener("click",function(){openShade(1)});
@@ -1188,15 +1210,18 @@ $("shade").addEventListener("click",function(e){
   if(e.target.closest("#shEdit")){editTiles=true;shadeState=2;renderShade();return}
   if(e.target.closest("#shSet")){closeShade();if(isLocked())askPin();else openApp("set");return}
   if(e.target.closest("#nClr")){S.set(key("notifs"),[]);if(N)nget("notifClearAll");setTimeout(function(){loadSys();renderShade()},250);refreshHome();renderShade();return}
+  var nx=e.target.closest("[data-nx]");if(nx){dismissLocal(+nx.getAttribute("data-nx"),nx.closest(".ncard"));return}
   if(e.target.closest("#nAcc")){closeShade();nget("openSettings","notif");return}
-  var sx=e.target.closest("[data-snx]");if(sx){var it2=SYSN[+sx.getAttribute("data-snx")];if(it2){nget("notifDismiss",it2.k);SYSN.splice(+sx.getAttribute("data-snx"),1);renderShade()}return}
+  var sx=e.target.closest("[data-snx]");if(sx){dismissSys(+sx.getAttribute("data-snx"),sx.closest(".ncard"));return}
   var sn=e.target.closest("[data-sn]");if(sn){var it3=SYSN[+sn.getAttribute("data-sn")];closeShade();if(it3&&nget("notifOpen",it3.k)!=="1")toast("Cette notification ne s'ouvre pas");return}
+  if(Date.now()-swiped<400)return;
   var n=e.target.closest("[data-n]");if(n){var it=notifs()[+n.getAttribute("data-n")];closeShade();if(it)openApp(it.a)}
 });
 /* gestes : glisser depuis le haut */
 (function(){var y0=null,x0=0,st=0,inSh=false;
   $("device").addEventListener("touchstart",function(e){var t=e.touches[0];inSh=!!e.target.closest("#shade");
-    if(shadeState&&(inSh||e.target.id==="shadeBg")){y0=t.clientY;st=shadeState;return}
+    if(shadeState&&(e.target.closest(".shh,.grab,.tiles,.bright")||e.target.id==="shadeBg"||(inSh&&$("shade").scrollHeight<=$("shade").clientHeight+4))){y0=t.clientY;st=shadeState;return}
+    if(shadeState){y0=null;return}
     if(t.clientY<44&&!shadeState&&$("pin").className!=="show"){y0=t.clientY;x0=t.clientX;st=0}else y0=null},{passive:true});
   $("device").addEventListener("touchend",function(e){if(y0===null)return;var dy=e.changedTouches[0].clientY-y0;
     if(st===0){if(dy>160)openShade(2);else if(dy>40)openShade(1)}
@@ -1271,7 +1296,7 @@ function sysIco(n){return '<div class="ico">'+(n.i?'<img alt="" src="'+esc(n.i)+
 window.amosSysNotifs=function(){loadSys();if(shadeState)renderShade();renderLockNotifs()};
 window.amosSysNotif=function(o){
   loadSys();if(shadeState)renderShade();renderLockNotifs();
-  if(!o||o.ongoing||DND||!S.get("banners",true))return;
+  if(!o||o.ongoing||DND||!S.get("banners",true)||shadeState)return;
   var b=$("banner"),hide=isLocked()&&S.get("lockHide",false);
   b.innerHTML=sysIco(o)+'<div><b></b><p></p></div>';
   b.querySelector("b").textContent=hide?o.a:(o.t||o.a);b.querySelector("p").textContent=hide?"Nouvelle notification":(o.x||"");
@@ -1371,9 +1396,16 @@ function runSetup(){
   function render(h){box.innerHTML=h;box.style.animation="none";box.offsetHeight;box.style.animation=""}
 
   function hello(){
-    render('<div class="hellos" id="hl">Bonjour</div><h1 style="font-size:28px;margin-top:8px">Bienvenue sur A&amp;M OS</h1><p>Le système de Maël et Abel. On le configure en moins d\'une minute.</p><button class="cta" id="go">Commencer</button>');
+    render('<div class="hellos" id="hl"></div><h1 style="font-size:28px;margin-top:8px">Bienvenue sur A&amp;M OS</h1><p>Le système de Maël et Abel. On le configure en moins d\'une minute.</p><button class="cta" id="go">Commencer</button>');
     var w=["Bonjour","Hello","Hola","Ciao","Hallo","Glœp !"],i=0,hl=$("hl");
-    var iv=setInterval(function(){if(!document.getElementById("hl")){clearInterval(iv);return}i=(i+1)%w.length;hl.style.opacity=0;setTimeout(function(){hl.textContent=w[i];hl.style.opacity=1},380)},1800);
+    var hn=0;
+    function write(){if(!document.getElementById("hl"))return;hn++;
+      hl.innerHTML='<svg viewBox="0 0 600 170" aria-label="'+w[i]+'"><defs><clipPath id="hwc'+hn+'"><rect class="hwr" x="0" y="0" width="600" height="170"/></clipPath></defs><text class="hw" clip-path="url(#hwc'+hn+')" x="300" y="122" text-anchor="middle">'+w[i]+'</text><circle class="hwpen" r="4" cx="0" cy="100"/></svg>';
+      try{var t=hl.querySelector("text"),bb=t.getBBox(),r=hl.querySelector(".hwr"),pen=hl.querySelector(".hwpen");
+        r.setAttribute("x",bb.x-4);r.setAttribute("width",bb.width+8);pen.setAttribute("cx",bb.x);pen.setAttribute("cy",bb.y+bb.height*.62);pen.style.setProperty("--pw",bb.width+"px")}catch(e){}}
+    var go=function(){write()};
+    if(document.fonts&&document.fonts.load){document.fonts.load('118px Allura').then(go,go)}else go();
+    var iv=setInterval(function(){if(!document.getElementById("hl")){clearInterval(iv);return}i=(i+1)%w.length;write()},3900);
     $("go").onclick=function(){clearInterval(iv);intro()};
   }
   function intro(){

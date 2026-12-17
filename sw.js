@@ -1,7 +1,7 @@
 // A&M OS — service worker. Change VERSION à chaque mise à jour.
-var VERSION = "1.1.1";
+var VERSION = "1.1.3";
 var CACHE = "amos-" + VERSION;
-var FILES = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
+var FILES = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "allura.woff2"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
