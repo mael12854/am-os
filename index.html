@@ -80,7 +80,7 @@ input,textarea{font:inherit;font-size:16px;-webkit-user-select:text;user-select:
 #winHead{padding:calc(env(safe-area-inset-top,0px) + 44px) 20px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 #winTitle{font-size:34px;font-weight:700;line-height:1.05}
 #winAct{display:flex;gap:6px}
-.pill{padding:8px 14px;border-radius:999px;background:#e5e1da;font-size:15px;font-weight:600;min-height:40px}
+.pill{white-space:nowrap;padding:8px 14px;border-radius:999px;background:#e5e1da;font-size:15px;font-weight:600;min-height:40px}
 .pill.acc{background:var(--accent);color:#fff}
 #winBody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 20px 20px}
 #winFoot{padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;justify-content:center}
@@ -168,8 +168,8 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 
 
 /* ===== liquid glass ===== */
-.widget,#dock,.prof,.pk,#toast,.qb,.cbtn,.tbig{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12));-webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.08);backdrop-filter:blur(14px) saturate(190%) brightness(1.08);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -1.5px 1px rgba(255,255,255,.14),inset 0 0 22px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.2)}
-#dock,.widget{backdrop-filter:url(#lgf) blur(12px) saturate(190%) brightness(1.08)}
+.widget,#dock,.prof,.pk,#toast,.qb,.cbtn,.tbig{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12));-webkit-backdrop-filter:blur(var(--gb,14px)) saturate(190%) brightness(1.08);backdrop-filter:blur(var(--gb,14px)) saturate(190%) brightness(1.08);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -1.5px 1px rgba(255,255,255,.14),inset 0 0 22px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.2)}
+#dock,.widget{backdrop-filter:url(#lgf) blur(var(--gb,12px)) saturate(190%) brightness(1.08)}
 .widget::after,#dock::after,.prof::after,.pk::after,.qb::after,.cbtn::after,.tbig::after,.ico::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(130% 70% at var(--lx,25%) var(--ly,0%),rgba(255,255,255,.42),rgba(255,255,255,0) 48%)}
 .ico::after{background:radial-gradient(120% 70% at var(--lx,25%) var(--ly,0%),rgba(255,255,255,.5),rgba(255,255,255,0) 50%),linear-gradient(180deg,rgba(255,255,255,0) 60%,rgba(0,0,0,.12))}
 .ico{border:1px solid rgba(255,255,255,.25);position:relative;overflow:hidden}
@@ -325,6 +325,46 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 .wx .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:18px;text-align:center;font-size:13px}
 .wx .days b{display:block;font-size:15px}
 
+
+/* ===== v1.1 : réglages, apps Android, notifs téléphone ===== */
+.ico img{width:100%;height:100%;display:block;object-fit:cover}
+.aico{background:transparent!important;border:0!important;box-shadow:none!important}
+.aico::after{display:none}
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}
+.aapp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--sheet-ink)}
+.aapp .ico{width:56px;height:56px;border-radius:14px;position:relative;overflow:visible}
+.aapp span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinb{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:13px;display:grid;place-items:center}
+.aapp.pinned .pinb{background:#f2b705}
+.sico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none}
+.sico svg{width:19px;height:19px}
+.srow2 .grow,.chrow .grow{display:flex;flex-direction:column;gap:8px}
+.rng{width:100%;accent-color:var(--accent);height:28px}
+.sv{min-width:44px;text-align:right}
+.segw{margin:0;grid-auto-flow:column;grid-auto-columns:1fr;display:grid;grid-template-columns:none}
+.segw button{font-size:14px;padding:9px 4px}
+.swatches{display:flex;gap:14px;margin:0 4px 18px;flex-wrap:wrap}
+.swatches button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ccc}
+.swatches .on{box-shadow:0 0 0 3px var(--sheet-ink)}
+.note{background:#fff4d6;color:#6b5200;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.batbig{background:#fff;border-radius:16px;padding:18px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.batbig .bb{grid-column:1/-1;height:26px;border-radius:9px;background:#e9e5de;overflow:hidden}
+.batbig .bb i{display:block;height:100%;background:linear-gradient(90deg,#34c759,#7ee08f);border-radius:9px}
+.batbig b{font-size:26px}
+.batbig span{color:var(--muted);font-size:14px;text-align:right}
+#lockN{width:100%;max-width:420px;padding:18px 14px 0;display:flex;flex-direction:column;gap:8px}
+.lockcard{color:#fff}
+.nx{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:18px;opacity:.7;color:#fff}
+#device.nolabels .app span{display:none}
+#device.nowidget #wClock{display:none}
+#device.noshortcuts .qb{display:none}
+#device.ic-s #grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#device.ic-s #grid .ico{width:50px;height:50px;border-radius:13px}
+#device.ic-l #grid .ico{width:70px;height:70px;border-radius:19px}
+#device.fs-s #win{zoom:.92}
+#device.fs-l #win{zoom:1.1}
+#device.calm #win,#device.calm #shade,#device.calm #shadeBg,#device.calm #lock,#device.calm #home,#device.calm .app,#device.calm #banner{transition:none!important}
+
 /* toast */
 #toast{position:absolute;-webkit-backdrop-filter:blur(16px);top:calc(env(safe-area-inset-top,0px) + 40px);left:50%;transform:translate(-50%,-140%);opacity:0;z-index:60;background:rgba(20,22,26,.92);color:#fff;padding:12px 18px;border-radius:18px;font-size:15px;max-width:90%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 #toast.show{transform:translate(-50%,0);opacity:1}
@@ -373,6 +413,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
   <div id="lock">
     <div id="lockDate"></div>
     <div id="lockTime">--:--</div>
+    <div id="lockN"></div>
     <div id="who"></div>
     <button class="qb l" id="qTorch" aria-label="Lampe torche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 2h8v4l-2 4v12h-4V10L8 6z"/><path d="M12 13v2"/></svg></button>
     <button class="qb r" id="qCam" aria-label="Appareil photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
@@ -401,7 +442,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 
 <script>
 (function(){
-var VERSION = "1.0.5";
+var VERSION = "1.1.0";
 
 /* ---------- stockage ---------- */
 var S = {
@@ -409,6 +450,16 @@ var S = {
   set:function(k,v){try{localStorage.setItem("amos."+k,JSON.stringify(v))}catch(e){}}
 };
 function $(id){return document.getElementById(id)}
+/* ---------- pont natif (launcher Android) ---------- */
+var N=window.AMOSNative||null;
+var NCB={},ncbId=0;
+window.amosNativeCb=function(id,v){var f=NCB[id];delete NCB[id];if(f)f(v)};
+function ncall(fn,args,cb){if(!N)return cb&&cb(null);var id="c"+(++ncbId);NCB[id]=cb;try{N[fn].apply(N,[id].concat(args||[]))}catch(e){delete NCB[id];cb&&cb(null)}}
+function nget(fn){if(!N)return null;try{return N[fn].apply(N,[].slice.call(arguments,1))}catch(e){return null}}
+function njson(fn){var r=nget.apply(null,arguments);try{return r?JSON.parse(r):null}catch(e){return null}}
+function isLocked(){return $("device").classList.contains("locked")}
+function vib(ms){if(!S.get("haptics",true))return;if(N)nget("vibrate",ms);else if(navigator.vibrate)navigator.vibrate(ms)}
+
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
 function pad(n){return (n<10?"0":"")+n}
 var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -438,6 +489,7 @@ var I={
  meteo:'<svg viewBox="0 0 60 60"><defs><linearGradient id="iW1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ab4ff"/><stop offset="1" stop-color="#1f6fe0"/></linearGradient></defs><rect width="60" height="60" fill="url(#iW1)"/><circle cx="23" cy="23" r="9" fill="#ffd23f"/><path d="M22 44a8 8 0 0 1 1-16 10 10 0 0 1 19 3 7 7 0 0 1 1 13z" fill="#fff"/></svg>',
  dice:'<svg viewBox="0 0 60 60"><defs><linearGradient id="iE1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6f"/><stop offset="1" stop-color="#c8202b"/></linearGradient></defs><rect width="60" height="60" fill="url(#iE1)"/><rect x="13" y="13" width="34" height="34" rx="8" fill="#fff" transform="rotate(-10 30 30)"/><g fill="#d52c35" transform="rotate(-10 30 30)"><circle cx="21" cy="21" r="3"/><circle cx="30" cy="30" r="3"/><circle cx="39" cy="39" r="3"/></g></svg>'
 };
+I.android='<svg viewBox="0 0 60 60"><defs><linearGradient id="iR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be15d"/><stop offset="1" stop-color="#34a853"/></linearGradient></defs><rect width="60" height="60" fill="url(#iR1)"/>'+[[14,14],[33,14],[14,33],[33,33]].map(function(p,i){return '<rect x="'+p[0]+'" y="'+p[1]+'" width="13" height="13" rx="4" fill="#fff" opacity="'+(i===3?.6:.95)+'"/>'}).join('')+'</svg>';
 var TORCH_GLYPH='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M11 4h10v5l-3 5v14h-4V14l-3-5z"/><path d="M16 17v3"/></svg>';
 var CAT=[
  {id:"notes",name:"Notes",cat:"Productivité",d:"Tes notes, rien que pour toi."},
@@ -454,6 +506,7 @@ var CAT=[
  {id:"meteo",name:"Météo",cat:"Utilitaires",d:"La météo à Paris et autour."},
  {id:"level",name:"Niveau",cat:"Utilitaires",d:"Un niveau à bulle avec les capteurs du téléphone."},
  {id:"dice",name:"Dés",cat:"Jeux",d:"Lance un dé ou joue à pile ou face."},
+ {id:"android",name:"Apps Android",cat:"Système",d:"Toutes les apps du téléphone, et les épingler sur l'accueil.",nat:1},
  {id:"about",name:"À propos",cat:"Système",d:"Infos sur A&M OS."},
  {id:"store",name:"Store",cat:"Système",d:"Le magasin d'apps.",sys:1},
  {id:"set",name:"Réglages",cat:"Système",d:"Réglages du système.",sys:1}
@@ -461,16 +514,16 @@ var CAT=[
 function app(id){for(var i=0;i<CAT.length;i++)if(CAT[i].id===id)return CAT[i];return null}
 var DOCK=["cam","msg","store","set"];
 var DEF_APPS=["notes","todo","proj","paint","clock","calc","torch","studios","about"];
-function installed(){return S.get(key("apps"),DEF_APPS).filter(function(id){return app(id)})}
+function installed(){var L=S.get(key("apps"),DEF_APPS).filter(function(id){var a=app(id);return a&&(!a.nat||N)});if(N&&!S.get(key("andAdded"),false)){S.set(key("andAdded"),true);if(L.indexOf("android")<0){L.push("android");S.set(key("apps"),L)}}return L}
 function icoHtml(id,cls){return '<div class="ico'+(cls?" "+cls:"")+'">'+(I[id]||"")+'<em class="badge" data-badge="'+id+'" style="display:none"></em></div>'}
 function appHtml(id){var a=app(id);return '<button class="app" data-app="'+id+'">'+icoHtml(id)+'<span>'+esc(a.name)+'</span></button>'}
-function renderHome(){$("grid").innerHTML=installed().filter(function(id){return DOCK.indexOf(id)<0}).map(appHtml).join("");$("dock").innerHTML=DOCK.map(appHtml).join("")}
+function renderHome(){$("grid").innerHTML=installed().filter(function(id){return DOCK.indexOf(id)<0}).map(appHtml).join("")+(N?pins().map(pinHtml).join(""):"");$("dock").innerHTML=DOCK.map(appHtml).join("")}
 renderHome();
 
 /* ---------- horloge / statut ---------- */
 function tick(){
   var d=new Date(),t=pad(d.getHours())+":"+pad(d.getMinutes());
-  $("sTime").textContent=t;$("lockTime").textContent=t;$("wTime").textContent=t;
+  $("sTime").textContent=S.get("secs",false)?t+":"+pad(d.getSeconds()):t;$("lockTime").textContent=t;$("wTime").textContent=t;
   $("lockDate").textContent=JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()];
   var h=d.getHours();
   $("hello").textContent=(h<6?"Bonne nuit":h<18?"Salut":"Bonsoir")+" "+USERS[user].name;
@@ -505,8 +558,8 @@ function renderWho(){
 }
 renderWho();
 $("who").addEventListener("click",function(e){var b=e.target.closest(".prof");if(!b)return;user=b.getAttribute("data-u");S.set("user",user);renderWho();applyWall();tick();renderHome()});
-function unlock(){$("lock").className="gone";$("device").className="";refreshHome()}
-function lock(){closeApp(true);$("lock").className="";$("device").className="locked";renderWho()}
+function unlock(){$("lock").className="gone";$("device").classList.remove("locked");lastAct=Date.now();refreshHome();loadSys()}
+function lock(){if(shadeState)closeShade();closeApp(true);$("lock").className="";$("device").classList.add("locked");renderWho();renderLockNotifs()}
 $("swipe").addEventListener("click",askPin);
 var y0=null;
 $("lock").addEventListener("touchstart",function(e){if(e.target.closest(".prof"))return;y0=e.touches[0].clientY},{passive:true});
@@ -698,26 +751,135 @@ R.msg=function(){
 };
 
 R.set=function(){
+  var stack=["root"];
+  var T={root:"Réglages",net:"Connexions",display:"Écran",sound:"Sons et vibrations",notif:"Notifications",look:"Apparence",home:"Écran d'accueil",sec:"Verrouillage et sécurité",device:"Batterie et appareil",upd:"Mises à jour",sys:"Système"};
+  var TG={},SL={},CH={},ACT={};
+  function gb(k,d){return S.get(k,d)}
+  function nav(id,label,sub,color,icon){return '<button class="row" data-go="'+id+'"><span class="sico" style="background:'+color+'">'+icon+'</span><div class="grow">'+label+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><span class="sub">›</span></button>'}
+  function tg(id,label,sub,on,fn){TG[id]=fn;return '<button class="row" data-tg="'+id+'"><div class="grow">'+label+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><span class="sw'+(on?" on":"")+'"></span></button>'}
+  function sl(id,label,val,fn,min){SL[id]=fn;return '<div class="row srow2"><div class="grow">'+label+'<input type="range" class="rng" data-sl="'+id+'" min="'+(min||0)+'" max="100" value="'+val+'"></div><span class="sub sv">'+val+'%</span></div>'}
+  function ch(id,label,opts,val,fn){CH[id]=fn;return '<div class="row chrow"><div class="grow">'+label+'<div class="seg segw">'+opts.map(function(o){return '<button data-ch="'+id+'" data-v="'+o[0]+'" class="'+(String(o[0])===String(val)?"on":"")+'">'+o[1]+'</button>'}).join("")+'</div></div></div>'}
+  function bt(id,label,sub,fn,danger){ACT[id]=fn;return '<button class="row" data-act="'+id+'"'+(danger?' style="color:#d33"':'')+'><div class="grow">'+label+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><span class="sub">›</span></button>'}
+  function info(label,val){return '<div class="row"><div class="grow">'+label+'</div><span class="sub">'+esc(val)+'</span></div>'}
+  function list(){return '<div class="list">'+[].slice.call(arguments).join("")+'</div>'}
+  function sec(t){return '<div class="sec">'+t+'</div>'}
+  function needN(){return N?"":'<div class="note">Certains réglages ne marchent qu\'avec le launcher A&amp;M OS installé sur le téléphone.</div>'}
+  function gbytes(b){return (b/1073741824).toFixed(1).replace(".",",")+" Go"}
+  var ic=function(k){return IC[k]||""};
+
+  var P={};
+  P.root=function(){
+    return (pendingUpdate?'<div class="upd"><h3>A&amp;M OS '+esc(pendingUpdate.version)+'</h3><div style="opacity:.75;font-size:14px">Mise à jour disponible</div><ul>'+(pendingUpdate.notes||[]).map(function(n){return "<li>"+esc(n)+"</li>"}).join("")+'</ul><button class="pill acc" data-act="doUpd">Installer maintenant</button></div>':"")+
+      '<div class="list"><div class="row"><span class="av" style="width:52px;height:52px;font-size:22px;background:'+USERS[user].color+';color:#fff">'+USERS[user].name[0]+'</span><div class="grow"><b style="font-size:18px">'+USERS[user].name+'</b><div class="sub">Profil actif · A&amp;M OS '+VERSION+'</div></div><button class="pill" data-act="lockNow">Verrouiller</button></div></div>'+
+      list(nav("net","Connexions","Wi-Fi, Bluetooth","#2f80ed",ic("wifi")),nav("display","Écran","Luminosité, mode nuit, texte","#f2a900",ic("bright")),nav("sound","Sons et vibrations","Volume, mode silencieux","#e8456b",SNDI))+
+      list(nav("notif","Notifications","Bannières, téléphone, écran verrouillé","#ff3b30",BELLI),nav("look","Apparence","Fond d'écran, couleur, liquid glass","#8a5cf6",PALI),nav("home","Écran d'accueil","Icônes, widget, barre d'état","#0f8fb0",GRIDI))+
+      list(nav("sec","Verrouillage et sécurité","Code, empreinte, verrouillage auto","#2fb36d",ic("lock")),nav("device","Batterie et appareil","Batterie, stockage, mémoire","#34c759",BATI),nav("upd","Mises à jour",pendingUpdate?"1 mise à jour disponible":"A&M OS "+VERSION,"#0a6cff",UPDI),nav("sys","Système","Launcher, Android, réinitialiser","#6b7280",ic("gear")));
+  };
+  P.net=function(){
+    var w=N?njson("wifi")||{}:{},b=N?nget("bluetooth"):null;
+    return needN()+sec("Internet")+list(info("État",navigator.onLine?"Connecté":"Hors ligne"),N?info("Wi-Fi",w.connected?"Connecté · signal "+((w.level||0)+1)+"/4":(w.on?"Activé, pas connecté":"Désactivé")):"",N?bt("wifi","Choisir un réseau Wi-Fi","",function(){nget("openSettings","wifi")}):"",N?bt("internet","Internet et données mobiles","",function(){nget("openSettings","internet")}):"")+
+      (N&&b!=="none"?sec("Bluetooth")+list(tg("bt","Bluetooth","",b==="1",function(on){if(nget("setBluetooth",on)!=="1")toast("Ouverture des réglages Bluetooth");setTimeout(draw,600)}),bt("btset","Appareils Bluetooth","",function(){nget("openSettings","bt")})):"");
+  };
+  P.display=function(){
+    var rot=N?nget("autoRotate")==="1":false;
+    return needN()+sec("Luminosité")+list(sl("bright","Luminosité",BRIGHT,function(v){BRIGHT=Math.max(15,v);S.set("bright",BRIGHT);applyBright()},15),tg("night","Mode nuit","Écran plus chaud le soir",NIGHT,function(on){NIGHT=on;S.set("night",on);$("night").className=on?"on":""}))+
+      sec("Texte")+list(ch("fs","Taille du texte",[["s","Petit"],["m","Normal"],["l","Grand"]],gb("fontsize","m"),function(v){S.set("fontsize",v);applyPrefs()}))+
+      sec("Affichage")+list(tg("calm","Animations réduites","",gb("calm",false),function(on){S.set("calm",on);applyPrefs()}),
+        N?tg("rot","Rotation automatique","",rot,function(on){if(nget("canWriteSettings")!=="1"){toast("Autorise A&M OS à modifier les paramètres");nget("openSettings","writesettings");return}nget("setAutoRotate",on)}):"",
+        N?tg("keep","Garder l'écran allumé","Sur A&M OS seulement",gb("keepOn",false),function(on){S.set("keepOn",on);applyPrefs()}):"",
+        N?tg("bars","Cacher les barres Android","A&M OS affiche sa propre barre d'état",gb("hideBars",true),function(on){S.set("hideBars",on);nget("hideBars",on)}):"",
+        N?bt("disp","Plus de réglages d'écran","Android",function(){nget("openSettings","display")}):"");
+  };
+  P.sound=function(){
+    if(!N)return needN()+list(tg("hap","Vibrations au toucher","",gb("haptics",true),function(on){S.set("haptics",on)}));
+    var r=nget("ringer");
+    return sec("Mode")+list(ch("ring","Sonnerie",[["normal","Son"],["vibrate","Vibreur"],["silent","Silence"]],r,function(v){if(nget("setRinger",v)!=="1"){toast("Autorise l'accès « Ne pas déranger »");nget("openSettings","dnd")}}))+
+      sec("Volume")+list(sl("vm","Médias",+nget("volume","media"),function(v){nget("setVolume","media",v)}),sl("vr","Sonnerie",+nget("volume","ring"),function(v){nget("setVolume","ring",v)}),sl("vn","Notifications",+nget("volume","notif"),function(v){nget("setVolume","notif",v)}),sl("va","Alarmes",+nget("volume","alarm"),function(v){nget("setVolume","alarm",v)}))+
+      sec("Vibrations")+list(tg("hap","Vibrations au toucher","",gb("haptics",true),function(on){S.set("haptics",on)}),bt("snd","Plus de réglages du son","Android",function(){nget("openSettings","sound")}));
+  };
+  P.notif=function(){
+    var acc=N?nget("notifAccess")==="1":false;
+    return sec("A&M OS")+list(tg("ban","Bannières","Afficher les notifications en haut de l'écran",gb("banners",true),function(on){S.set("banners",on)}),
+        tg("dnd","Ne pas déranger","Aucune bannière ni vibration",DND,function(on){DND=on;S.set("dnd",on);if(N&&nget("dndAccess")==="1")nget("setDnd",on)}),
+        bt("clr","Effacer l'historique","",function(){S.set(key("notifs"),[]);refreshHome();toast("Historique effacé")}))+
+      (N?sec("Notifications du téléphone")+list(info("Accès",acc?"Autorisé":"Pas encore autorisé"),bt("acc",acc?"Gérer l'accès":"Autoriser A&M OS à lire les notifications","Pour voir WhatsApp, SMS, etc. dans le volet",function(){nget("openSettings","notif")}),
+        tg("ln","Sur l'écran verrouillé","",gb("lockNotifs",true),function(on){S.set("lockNotifs",on);renderLockNotifs()}),
+        tg("lh","Masquer le contenu","Sur l'écran verrouillé, n'affiche que le nom de l'app",gb("lockHide",false),function(on){S.set("lockHide",on);renderLockNotifs()})):needN());
+  };
+  P.look=function(){
+    var w=S.get(key("wall"),user==="abel"?"lagon":"aube"),a=gb(key("accent"),"orange");
+    return sec("Fond d'écran")+'<div class="walls">'+WALLS.map(function(x){return '<button class="wall w-'+x.id+(x.id===w?" on":"")+'" style="position:relative" data-w="'+x.id+'" aria-label="'+x.n+'"></button>'}).join("")+'</div>'+
+      sec("Couleur d'accent")+'<div class="swatches">'+Object.keys(ACCENTS).map(function(k){return '<button data-acc="'+k+'" class="'+(k===a?"on":"")+'" style="background:'+ACCENTS[k]+'" aria-label="'+k+'"></button>'}).join("")+'</div>'+
+      sec("Effet")+list(ch("glass","Liquid glass",[[0,"Léger"],[1,"Normal"],[2,"Intense"]],gb(key("glass"),1),function(v){S.set(key("glass"),+v);applyPrefs()}));
+  };
+  P.home=function(){
+    return sec("Icônes")+list(ch("ics","Taille des icônes",[["s","Petites"],["m","Normales"],["l","Grandes"]],gb(key("icons"),"m"),function(v){S.set(key("icons"),v);applyPrefs()}),
+        tg("lab","Noms des apps","",gb(key("labels"),true),function(on){S.set(key("labels"),on);applyPrefs()}),
+        tg("wid","Widget horloge et notes","",gb(key("widget"),true),function(on){S.set(key("widget"),on);applyPrefs()}))+
+      sec("Barre d'état")+list(tg("secs","Afficher les secondes","",gb("secs",false),function(on){S.set("secs",on);tick()}),tg("pct","Pourcentage de batterie","",gb("batpct",true),function(on){S.set("batpct",on);applyPrefs()}))+
+      sec("Apps")+list(bt("store","Ajouter ou supprimer des apps","Store A&M",function(){openApp("store")}),N?bt("and","Épingler des apps Android",pins().length+" épinglée"+(pins().length>1?"s":""),function(){openApp("android")}):"");
+  };
+  P.sec=function(){
+    return sec("Profil")+list(bt("cp","Changer mon code","",function(){changePin()}),tg("fp","Déverrouiller avec l'empreinte",fpSupported()?"Capteur du téléphone":(N&&nget("biometricAvailable")==="none"?"Ajoute d'abord une empreinte dans Android":"Non disponible ici"),!!S.get("fp."+user,null),function(on){if(!on){try{localStorage.removeItem("amos.fp."+user)}catch(x){}toast("Empreinte désactivée");draw()}else fpEnroll().then(draw,draw)}))+
+      sec("Verrouillage")+list(ch("al","Verrouillage auto",[[0,"Jamais"],[1,"1 min"],[5,"5 min"],[15,"15 min"]],gb("autolock",0),function(v){S.set("autolock",+v)}),
+        tg("loh","Verrouiller quand l'écran s'éteint","",gb("lockOnHide",!!N),function(on){S.set("lockOnHide",on)}),
+        tg("sc","Raccourcis lampe et caméra","Sur l'écran verrouillé",gb("shortcuts",true),function(on){S.set("shortcuts",on);applyPrefs()}),
+        bt("ln2","Verrouiller maintenant","",function(){lock()}))+
+      (N?list(bt("asec","Sécurité Android","Code et empreintes du téléphone",function(){nget("openSettings","security")})):"");
+  };
+  P.device=function(){
+    if(!N)return needN()+list(info("Batterie",BAT.level!==null?BAT.level+" %"+(BAT.charging?" · en charge":""):"Inconnue"),info("Écran",screen.width+" × "+screen.height),info("Navigateur",(navigator.userAgent.match(/Android [\d.]+|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)||["Inconnu"])[0].replace(/_/g,".")));
+    var d=njson("device")||{},up=Math.round((d.uptime||0)/3600000);
+    return sec("Batterie")+'<div class="batbig"><div class="bb"><i style="width:'+(d.battery||0)+'%"></i></div><b>'+(d.battery||0)+' %</b><span>'+(d.charging?"En charge":"Sur batterie")+'</span></div>'+
+      list(info("État",d.health||"Inconnu"),info("Température",(d.temp||0).toFixed(1).replace(".",",")+" °C"),info("Tension",((d.voltage||0)/1000).toFixed(2).replace(".",",")+" V"),bt("bat","Utilisation de la batterie","Android",function(){nget("openSettings","battery")}))+
+      sec("Stockage et mémoire")+list(info("Stockage libre",gbytes(d.diskFree||0)+" sur "+gbytes(d.diskTotal||0)),info("Mémoire libre",gbytes(d.ramFree||0)+" sur "+gbytes(d.ramTotal||0)),bt("sto","Gérer le stockage","Android",function(){nget("openSettings","storage")}))+
+      sec("Appareil")+list(info("Modèle",d.model||""),info("Nom de code",d.device||""),info("Android",(d.android||"")+" (API "+(d.sdk||"")+")"),info("Allumé depuis",up<1?"moins d'1 h":up+" h"),bt("about","Infos Android","",function(){nget("openSettings","about")}));
+  };
+  P.upd=function(){
+    return list(info("A&M OS",VERSION),N?info("Launcher Android",nget("version")||""):"",bt("chk","Rechercher des mises à jour","",function(){checkUpdate().then(function(){draw();if(!pendingUpdate)toast("A&M OS est à jour ("+VERSION+")")})}),pendingUpdate?bt("doUpd2","Installer A&M OS "+esc(pendingUpdate.version),"",function(){installUpdate()}):"")+
+      (pendingUpdate&&pendingUpdate.notes?sec("Nouveautés")+'<div class="list" style="padding:14px 18px"><ul style="margin-left:18px;line-height:1.5">'+pendingUpdate.notes.map(function(n){return "<li>"+esc(n)+"</li>"}).join("")+'</ul></div>':"");
+  };
+  P.sys=function(){
+    var isL=N?nget("isLauncher")==="1":false;
+    return sec("A&M OS")+list(info("Version",VERSION),info("Mode",N?(isL?"Launcher Android":"Launcher (pas encore par défaut)"):(isStandalone()?"Application installée":"Navigateur")),bt("ab","À propos d'A&M OS","",function(){openApp("about")}))+
+      (N?sec("Android")+list(isL?"":bt("def","Choisir A&M OS comme écran d'accueil","Indispensable pour remplacer MIUI",function(){nget("openSettings","home")}),bt("home2","Changer d'écran d'accueil","Pour revenir à MIUI si besoin",function(){nget("openSettings","home")}),bt("andset","Paramètres Android","",function(){nget("openSettings","android")}),bt("dev","Options pour les développeurs","",function(){nget("openSettings","dev")}),bt("rl","Recharger A&M OS","",function(){nget("reload")})):"")+
+      sec("Données")+list(bt("rst","Effacer les données de "+USERS[user].name,"Notes, tâches, dessin, réglages",function(b){if(!b.getAttribute("data-sure")){b.setAttribute("data-sure","1");b.querySelector(".grow").firstChild.textContent="Touche encore pour confirmer";return}
+          var pre="amos."+user+".";Object.keys(localStorage).forEach(function(k){if(k.indexOf(pre)===0)localStorage.removeItem(k)});toast("Données effacées");applyWall();applyPrefs();renderHome();refreshHome();draw()},true),
+        bt("fact","Réinitialiser A&M OS","Tout effacer et revenir à l'installation",function(b){if(!b.getAttribute("data-sure")){b.setAttribute("data-sure","1");b.querySelector(".grow").firstChild.textContent="Touche encore : tout sera effacé";return}
+          Object.keys(localStorage).forEach(function(k){if(k.indexOf("amos.")===0)localStorage.removeItem(k)});location.reload()},true));
+  };
+
   function draw(){
-    var w=S.get(key("wall"),user==="abel"?"lagon":"aube");
-    body().innerHTML=(pendingUpdate?'<div class="upd"><h3>A&amp;M OS '+esc(pendingUpdate.version)+'</h3><div style="opacity:.75;font-size:14px">Mise à jour disponible</div><ul>'+(pendingUpdate.notes||[]).map(function(n){return "<li>"+esc(n)+"</li>"}).join("")+'</ul><button class="pill acc" id="doUpd">Installer maintenant</button></div>':"")+
-      '<div class="sec">Profil</div><div class="list"><div class="row"><span class="av" style="width:44px;height:44px;font-size:20px;background:'+USERS[user].color+';color:#fff">'+USERS[user].name[0]+'</span><div class="grow"><b>'+USERS[user].name+'</b><div class="sub">Profil actif</div></div><button class="pill" id="lk">Verrouiller</button></div><button class="row" id="cp"><div class="grow">Changer mon code</div><span class="sub">›</span></button><button class="row" id="fp"><div class="grow">Déverrouiller avec l\'empreinte<div class="sub">'+(fpSupported()?"Capteur du téléphone":"Non disponible sur ce navigateur")+'</div></div><span class="sw'+(S.get("fp."+user,null)?" on":"")+'"></span></button></div>'+
-      '<div class="sec">Fond d\'écran</div><div class="walls">'+WALLS.map(function(x){return '<button class="wall w-'+x.id+(x.id===w?" on":"")+'" style="position:relative" data-w="'+x.id+'" aria-label="'+x.n+'"></button>'}).join("")+'</div>'+
-      '<div class="sec">Logiciel</div><div class="list"><div class="row"><div class="grow">Version</div><span class="sub">'+VERSION+'</span></div><button class="row" id="chk"><div class="grow">Rechercher des mises à jour</div><span class="sub" id="chkS"></span></button></div>'+
-      '<div class="sec">Données</div><div class="list"><button class="row" id="rst" style="color:#d33"><div class="grow">Effacer les données de '+USERS[user].name+'</div></button></div>';
-    body().onclick=function(e){
-      var b=e.target.closest("[data-w]");if(b){S.set(key("wall"),b.getAttribute("data-w"));applyWall();$("status").className="dark";draw();return}
-      var id=e.target.closest("button")&&e.target.closest("button").id;
-      if(id==="lk")lock();
-      if(id==="cp")changePin();
-      if(id==="fp"){if(S.get("fp."+user,null)){try{localStorage.removeItem("amos.fp."+user)}catch(x){}toast("Empreinte désactivée");draw()}else fpEnroll().then(draw,function(){})}
-      if(id==="chk"){$("chkS").textContent="…";checkUpdate(true).then(function(){draw();if(!pendingUpdate)toast("A&M OS est à jour ("+VERSION+")")})}
-      if(id==="doUpd")installUpdate();
-      if(id==="rst"){if(e.target.closest("button").getAttribute("data-sure")){["notes","todo","paint","wall"].forEach(function(k){try{localStorage.removeItem("amos."+key(k))}catch(x){}});toast("Données effacées");draw()}else{e.target.closest("button").setAttribute("data-sure","1");e.target.closest("button").querySelector(".grow").textContent="Touche encore pour confirmer"}}
-    };
+    TG={};SL={};CH={};ACT={};
+    var p=stack[stack.length-1];
+    $("winTitle").textContent=T[p];
+    actions(stack.length>1?[{t:"‹ Retour",f:back}]:[]);
+    body().innerHTML=P[p]();
+    var rs=body().querySelectorAll("[data-sl]");
+    for(var i=0;i<rs.length;i++)rs[i].oninput=function(){var v=+this.value;this.closest(".row").querySelector(".sv").textContent=v+"%";SL[this.getAttribute("data-sl")](v)};
   }
+  function back(){if(stack.length>1){stack.pop();draw();body().scrollTop=0;return true}return false}
+  setBack=back;setRedraw=draw;
+  body().onclick=function(e){
+    var g=e.target.closest("[data-go]");if(g){stack.push(g.getAttribute("data-go"));draw();body().scrollTop=0;return}
+    var t=e.target.closest("[data-tg]");if(t){var sw=t.querySelector(".sw"),on=!sw.classList.contains("on");sw.classList.toggle("on",on);TG[t.getAttribute("data-tg")](on);return}
+    var c=e.target.closest("[data-ch]");if(c){var bs=c.parentNode.children;for(var i=0;i<bs.length;i++)bs[i].className=bs[i]===c?"on":"";CH[c.getAttribute("data-ch")](c.getAttribute("data-v"));return}
+    var w=e.target.closest("[data-w]");if(w){S.set(key("wall"),w.getAttribute("data-w"));applyWall();$("status").className="dark";draw();return}
+    var ac=e.target.closest("[data-acc]");if(ac){S.set(key("accent"),ac.getAttribute("data-acc"));applyPrefs();draw();return}
+    var a=e.target.closest("[data-act]");if(a){var id=a.getAttribute("data-act");
+      if(id==="doUpd"){installUpdate();return}if(id==="lockNow"){lock();return}
+      if(ACT[id])ACT[id](a)}
+  };
+  cleanup=function(){setBack=null;setRedraw=null};
   draw();
 };
+var setBack=null,setRedraw=null;
+var SNDI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+var BELLI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
+var PALI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 23 9.8C23 5.5 18 2 12 2zM6.5 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>';
+var GRIDI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>';
+var BATI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zm4 6-4 6h3v4l4-6h-3z"/></svg>';
+var UPDI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 5h2v6.2l2.8-2.8 1.4 1.4L12 17l-5.2-5.2 1.4-1.4L11 13.2z"/></svg>';
 
 R.about=function(){
   body().innerHTML='<div style="text-align:center;padding:20px 0 26px"><div style="width:120px;margin:0 auto"><svg class="logo" width="120" height="120" viewBox="0 0 200 200" aria-label="A&amp;M OS"><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".38" stop-color="#9ea3ab"/><stop offset=".52" stop-color="#cdb79c"/><stop offset=".68" stop-color="#a65f33"/><stop offset="1" stop-color="#c47e45"/></linearGradient><linearGradient id="mt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa0a8"/></linearGradient><radialGradient id="gl2" cx=".5" cy=".38" r=".55"><stop offset="0" stop-color="#6b5a33" stop-opacity=".75"/><stop offset="1" stop-color="#16161a" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="86" fill="#17171b"/><circle cx="100" cy="100" r="86" fill="url(#gl2)"/><circle  cx="100" cy="100" r="88" fill="none" stroke="url(#rg2)" stroke-width="7" transform="rotate(-90 100 100)"/><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.12)" stroke-width=".8"/><g  fill="#e8b84a" stroke="#e8b84a" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="58" r="10.5" stroke="none"/><path d="M100 38v-8M88.5 41.5l-4.5-7M111.5 41.5l4.5-7M80 50.5l-8-4M120 50.5l8-4"/></g><text  x="100" y="121" text-anchor="middle" font-size="47" font-weight="800" font-family="Outfit,Arial,sans-serif"><tspan fill="url(#mt2)">A</tspan><tspan fill="#e8b84a" font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="700" font-size="52">&amp;</tspan><tspan fill="url(#mt2)">M</tspan></text><path  d="M70 134c14-5 26-4 36-1s20 5 28-1" fill="none" stroke="#cbc5b8" stroke-width="3.2" stroke-linecap="round"/><text  x="100" y="157" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="7" fill="#b9bcc2" font-family="Outfit,Arial,sans-serif">OS</text></svg></div><h2 style="font-size:28px;margin-top:12px">A&amp;M OS</h2><div class="sub" style="color:var(--muted)">Version '+VERSION+'</div></div>'+
@@ -811,10 +973,11 @@ var PH={db:null,
 /* ---------- lampe torche ---------- */
 var TORCH={stream:null,track:null,on:false};
 function torchUI(){var q=$("qTorch");if(q)q.className="qb l"+(TORCH.on?" on":"");var b=$("tb");if(b)b.className="tbig"+(TORCH.on?" on":"")}
-function torchOff(){if(TORCH.track){try{TORCH.track.applyConstraints({advanced:[{torch:false}]})}catch(e){}}if(TORCH.stream)TORCH.stream.getTracks().forEach(function(t){t.stop()});TORCH.stream=null;TORCH.track=null;TORCH.on=false;$("screenLight").className="";torchUI()}
+function torchOff(){if(N)nget("torch",false);if(TORCH.track){try{TORCH.track.applyConstraints({advanced:[{torch:false}]})}catch(e){}}if(TORCH.stream)TORCH.stream.getTracks().forEach(function(t){t.stop()});TORCH.stream=null;TORCH.track=null;TORCH.on=false;$("screenLight").className="";torchUI()}
 function screenLight(){TORCH.on=true;$("screenLight").className="show";torchUI()}
 function toggleTorch(){
   if(TORCH.on){torchOff();return}
+  if(N&&nget("torch",true)==="1"){TORCH.on=true;torchUI();return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){screenLight();return}
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}}).then(function(st){
     var tr=st.getVideoTracks()[0],caps=tr.getCapabilities?tr.getCapabilities():{};
@@ -894,8 +1057,10 @@ R.cam=function(){
 function b64(buf){var s="",b=new Uint8Array(buf);for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
 function unb64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer}
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
-function fpSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext)}
+function fpSupported(){if(N)return nget("biometricAvailable")==="1";return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext)}
 function fpEnroll(){
+  if(N){var av=nget("biometricAvailable");if(av!=="1"){toast(av==="none"?"Ajoute d'abord une empreinte dans les paramètres Android":"Pas de capteur d'empreinte");if(av==="none")nget("openSettings","security");return Promise.reject()}
+    return new Promise(function(ok,ko){ncall("biometric",["Activer l'empreinte"],function(r){if(r){S.set("fp."+user,"native");toast("Empreinte activée");ok()}else{toast("Empreinte non activée");ko()}})})}
   if(!fpSupported()){toast("Empreinte non disponible sur ce navigateur");return Promise.reject()}
   return navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"A&M OS"},user:{id:rnd(16),name:user,displayName:USERS[user].name},
     pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
@@ -904,6 +1069,7 @@ function fpEnroll(){
   .catch(function(e){toast("Empreinte non enregistrée");throw e});
 }
 function fpCheck(){
+  if(N){if(!S.get("fp."+user,null)||!fpSupported())return;ncall("biometric",["Déverrouiller A&M OS"],function(r){if(r&&pinMode==="unlock"){$("pin").className="";pinMode=null;unlock()}else if(!r)$("pinS").textContent="Utilise ton code"});return}
   var id=S.get("fp."+user,null);if(!id||!fpSupported())return;
   navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:unb64(id)}],userVerification:"required",timeout:60000}})
   .then(function(){if(pinMode==="unlock"){$("pin").className="";pinMode=null;unlock()}})
@@ -921,10 +1087,10 @@ function notify(appId,title,text,forUser){
   L.unshift({a:appId,t:title,x:text||"",d:Date.now()});if(L.length>40)L.length=40;S.set(k,L);
   if(u!==user)return;
   refreshHome();if(shadeState)renderShade();
-  if(DND)return;
+  if(DND||!S.get("banners",true))return;
   var b=$("banner");b.innerHTML=icoHtml(appId)+'<div><b></b><p></p></div>';b.querySelector("b").textContent=title;b.querySelector("p").textContent=text||"";
   b.className="show";if(navigator.vibrate)navigator.vibrate(60);clearTimeout(bt);bt=setTimeout(function(){b.className=""},3800);
-  b.onclick=function(){b.className="";if(document.getElementById("device").className!=="locked")openApp(appId)};
+  b.onclick=function(){b.className="";if(!isLocked())openApp(appId)};
 }
 function ago(d){var m=Math.round((Date.now()-d)/60000);if(m<1)return "maintenant";if(m<60)return m+" min";var h=Math.round(m/60);if(h<24)return h+" h";return Math.round(h/24)+" j"}
 
@@ -948,7 +1114,7 @@ var IC={
 function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 var NIGHT=S.get("night",false),BRIGHT=S.get("bright",100);
 var TILES={
- wifi:{n:"Internet",on:function(){return navigator.onLine},sub:function(){var c=navigator.connection;return navigator.onLine?(c&&c.effectiveType?"Connecté · "+c.effectiveType.toUpperCase():"Connecté"):"Hors ligne"},f:function(){toast(navigator.onLine?"Connecté à internet":"Pas de connexion")}},
+ wifi:{n:"Internet",on:function(){return navigator.onLine},sub:function(){var c=navigator.connection;return navigator.onLine?(c&&c.effectiveType?"Connecté · "+c.effectiveType.toUpperCase():"Connecté"):"Hors ligne"},f:function(){if(N){closeShade();nget("openSettings","wifi");return}toast(navigator.onLine?"Connecté à internet":"Pas de connexion")}},
  dnd:{n:"Ne pas déranger",on:function(){return DND},f:function(){DND=!DND;S.set("dnd",DND)}},
  torch:{n:"Lampe",on:function(){return TORCH.on},f:function(){toggleTorch()}},
  full:{n:"Plein écran",on:isFull,f:function(){var d=document.documentElement;if(isFull()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{var r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){var pr=r.call(d);if(pr&&pr.catch)pr.catch(function(){toast("Plein écran indisponible ici")})}else toast("Plein écran indisponible ici")}setTimeout(renderShade,300)}},
@@ -958,19 +1124,29 @@ var TILES={
  calc:{n:"Calculette",open:"calc"},
  msg:{n:"Mots",open:"msg"},
  store:{n:"Store",open:"store"},
- lock:{n:"Verrouiller",f:function(){closeShade();lock()}}
+ lock:{n:"Verrouiller",f:function(){closeShade();lock()}},
+ bt:{n:"Bluetooth",nat:1,on:function(){return nget("bluetooth")==="1"},f:function(){var on=nget("bluetooth")!=="1";if(nget("setBluetooth",on)!=="1")toast("Ouverture des réglages Bluetooth")}},
+ rot:{n:"Rotation auto",nat:1,on:function(){return nget("autoRotate")==="1"},f:function(){if(nget("canWriteSettings")!=="1"){closeShade();toast("Autorise A&M OS à modifier les paramètres");nget("openSettings","writesettings");return}nget("setAutoRotate",nget("autoRotate")!=="1")}},
+ ring:{n:"Son",nat:1,on:function(){return nget("ringer")==="normal"},sub:function(){var r=nget("ringer");return r==="silent"?"Silence":r==="vibrate"?"Vibreur":"Son"},f:function(){var r=nget("ringer"),nx=r==="normal"?"vibrate":r==="vibrate"?"silent":"normal";if(nget("setRinger",nx)!=="1"){closeShade();toast("Autorise l'accès « Ne pas déranger »");nget("openSettings","dnd")}}},
+ apps:{n:"Apps Android",nat:1,open:"android"},
+ aset:{n:"Android",nat:1,f:function(){closeShade();nget("openSettings","android")}}
 };
-var DEF_TILES=["wifi","dnd","torch","full","night","cam","timer","lock"];
+IC.bt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>';
+IC.rot='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5M4 12a8 8 0 0 1 14-5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>';
+IC.ring='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
+IC.apps='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>';
+IC.aset=IC.gear;
+var DEF_TILES=N?["wifi","bt","torch","ring","dnd","rot","cam","lock"]:["wifi","dnd","torch","full","night","cam","timer","lock"];
 var shadeState=0,editTiles=false;
-function myTiles(){return S.get(key("tiles"),DEF_TILES).filter(function(t){return TILES[t]})}
+function myTiles(){return S.get(key("tiles"),DEF_TILES).filter(function(t){return TILES[t]&&(!TILES[t].nat||N)&&!(N&&t==="full")})}
 function tileHtml(id,mode){var t=TILES[id],on=t.on&&t.on();
   return '<button class="tile'+(on?" on":"")+'" data-t="'+id+'" aria-label="'+esc(t.n)+'">'+(mode?'<em>'+(mode==="rm"?"−":"+")+'</em>':"")+IC[id]+'<span class="tl2">'+esc(t.sub?t.sub():t.n)+'</span></button>'}
 function renderShade(){
-  var sh=$("shade"),d=new Date(),L=notifs(),locked=$("device").className==="locked";
+  var sh=$("shade"),d=new Date(),L=notifs(),locked=isLocked();
   sh.className=shadeState===2?"c2":shadeState===1?"c1":"";
   var head='<div class="shh"><span class="t">'+pad(d.getHours())+":"+pad(d.getMinutes())+'</span><span class="d">'+JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+'</span><span class="r">'+(shadeState===2?"A&amp;M · ":"")+(navigator.onLine?WIFI:NOWIFI)+(BAT.level!==null?BAT.level+"%"+(BAT.charging?" ⚡":""):"")+'</span></div>';
   if(editTiles){
-    var mine=myTiles(),rest=Object.keys(TILES).filter(function(k){return mine.indexOf(k)<0});
+    var mine=myTiles(),rest=Object.keys(TILES).filter(function(k){return mine.indexOf(k)<0&&(!TILES[k].nat||N)&&!(N&&k==="full")});
     sh.innerHTML=head+'<div class="tedit"><div class="sec">Touche une tuile pour la retirer</div><div class="tiles" id="tMine">'+mine.map(function(k){return tileHtml(k,"rm")}).join("")+'</div><div class="sec">Ajouter</div><div class="tiles" id="tRest">'+(rest.length?rest.map(function(k){return tileHtml(k,"add")}).join(""):'<div class="nempty" style="grid-column:1/-1">Toutes les tuiles sont déjà là</div>')+'</div></div><div class="shfoot" style="display:flex"><button id="tReset">Par défaut</button><button id="tDone" style="background:#fff;color:#15233d">OK</button></div>';
     return;
   }
@@ -980,12 +1156,21 @@ function renderShade(){
    '<div class="bright"><div class="fill" style="width:'+bp+'%"></div>'+IC.bright+'<input type="range" id="brR" min="15" max="100" value="'+bp+'" aria-label="Luminosité"></div>'+
    '<div class="tiles">'+tl.map(function(k){return tileHtml(k)}).join("")+'</div>'+
    '<div class="shfoot"><button id="shEdit" aria-label="Modifier les tuiles">'+IC.edit+'</button><span style="opacity:.7;font-size:13px">'+esc(USERS[user].name)+'</span><button id="shSet" aria-label="Réglages">'+IC.gear+'</button></div>'+
-   '<div class="nlist">'+(locked?'<div class="nempty">Déverrouille pour voir tes notifications</div>':(L.length?'<div class="nsec"><span>Notifications</span></div>'+L.map(function(n,i){var a=app(n.a);return '<button class="ncard" data-n="'+i+'" style="width:100%;text-align:left;color:#fff">'+icoHtml(n.a)+'<div><small>'+esc(a?a.name:"Système")+" · "+ago(n.d)+'</small><b>'+esc(n.t)+'</b><p>'+esc(n.x)+'</p></div></button>'}).join("")+'<button class="nclear" id="nClr">Tout effacer</button>':'<div class="nempty">Aucune notification</div>'))+'</div>'+
+   '<div class="nlist">'+(locked?'<div class="nempty">Déverrouille pour voir tes notifications</div>':shadeNotifs(L))+'</div>'+
    '<div class="grab"></div>';
   var r=$("brR");if(r)r.oninput=function(){BRIGHT=+this.value;S.set("bright",BRIGHT);applyBright();this.parentNode.querySelector(".fill").style.width=BRIGHT+"%"};
 }
-function applyBright(){$("dim").style.opacity=((100-BRIGHT)/100*0.75).toFixed(2)}
-function openShade(n){shadeState=n;editTiles=false;$("shadeBg").className="show";renderShade()}
+function shadeNotifs(L){
+  var SY=(N&&SYSN)?SYSN:[],h="";
+  if(SY.length)h+='<div class="nsec"><span>Téléphone</span></div>'+SY.map(function(n,i){return '<div class="ncard" style="position:relative"><button data-sn="'+i+'" style="display:contents;color:#fff;text-align:left">'+sysIco(n)+'<div style="min-width:0;padding-right:26px"><small>'+esc(n.a)+" · "+ago(n.d)+'</small><b>'+esc(n.t||n.a)+'</b><p>'+esc(n.x)+'</p></div></button>'+(n.clear?'<button class="nx" data-snx="'+i+'" aria-label="Effacer">×</button>':'')+'</div>'}).join("");
+  if(N&&SYSN===null)h+='<button class="ncard" id="nAcc" style="width:100%;text-align:left;color:#fff">'+icoHtml("set")+'<div><b>Voir les notifications du téléphone</b><p>Autorise A&amp;M OS à les lire (WhatsApp, SMS…)</p></div></button>';
+  if(L.length)h+='<div class="nsec"><span>A&amp;M OS</span></div>'+L.map(function(n,i){var a=app(n.a);return '<button class="ncard" data-n="'+i+'" style="width:100%;text-align:left;color:#fff">'+icoHtml(n.a)+'<div><small>'+esc(a?a.name:"Système")+" · "+ago(n.d)+'</small><b>'+esc(n.t)+'</b><p>'+esc(n.x)+'</p></div></button>'}).join("");
+  if(SY.length||L.length)h+='<button class="nclear" id="nClr">Tout effacer</button>';
+  else if(!(N&&SYSN===null))h+='<div class="nempty">Aucune notification</div>';
+  return h;
+}
+function applyBright(){if(N){$("dim").style.opacity=0;nget("setBrightness",BRIGHT);return}$("dim").style.opacity=((100-BRIGHT)/100*0.75).toFixed(2)}
+function openShade(n){loadSys();shadeState=n;editTiles=false;$("shadeBg").className="show";renderShade()}
 function closeShade(){shadeState=0;editTiles=false;$("shadeBg").className="";$("shade").className=""}
 $("shadeBg").addEventListener("click",closeShade);
 $("status").addEventListener("click",function(){openShade(1)});
@@ -997,12 +1182,15 @@ $("shade").addEventListener("click",function(e){
     if(e.target.closest("#tReset")){S.set(key("tiles"),DEF_TILES);renderShade()}
     return;
   }
-  if(t){k=t.getAttribute("data-t");var T=TILES[k];if(T.open){closeShade();if($("device").className==="locked"){if(k==="cam"){fromLock=true;openApp("cam")}else askPin()}else openApp(T.open)}else{T.f();setTimeout(function(){if(shadeState)renderShade()},60)}return}
+  if(t){k=t.getAttribute("data-t");var T=TILES[k];if(T.open){closeShade();if(isLocked()){if(k==="cam"){fromLock=true;openApp("cam")}else askPin()}else openApp(T.open)}else{T.f();setTimeout(function(){if(shadeState)renderShade()},60)}return}
   if(shadeState===1&&e.target.closest(".shh,.grab")){openShade(2);return}
   if(shadeState===2&&e.target.closest(".grab")){openShade(1);return}
   if(e.target.closest("#shEdit")){editTiles=true;shadeState=2;renderShade();return}
-  if(e.target.closest("#shSet")){closeShade();if($("device").className==="locked")askPin();else openApp("set");return}
-  if(e.target.closest("#nClr")){S.set(key("notifs"),[]);refreshHome();renderShade();return}
+  if(e.target.closest("#shSet")){closeShade();if(isLocked())askPin();else openApp("set");return}
+  if(e.target.closest("#nClr")){S.set(key("notifs"),[]);if(N)nget("notifClearAll");setTimeout(function(){loadSys();renderShade()},250);refreshHome();renderShade();return}
+  if(e.target.closest("#nAcc")){closeShade();nget("openSettings","notif");return}
+  var sx=e.target.closest("[data-snx]");if(sx){var it2=SYSN[+sx.getAttribute("data-snx")];if(it2){nget("notifDismiss",it2.k);SYSN.splice(+sx.getAttribute("data-snx"),1);renderShade()}return}
+  var sn=e.target.closest("[data-sn]");if(sn){var it3=SYSN[+sn.getAttribute("data-sn")];closeShade();if(it3&&nget("notifOpen",it3.k)!=="1")toast("Cette notification ne s'ouvre pas");return}
   var n=e.target.closest("[data-n]");if(n){var it=notifs()[+n.getAttribute("data-n")];closeShade();if(it)openApp(it.a)}
 });
 /* gestes : glisser depuis le haut */
@@ -1022,7 +1210,7 @@ R.store=function(){
   function draw(){
     var ins=installed(),f=app("studios");
     body().innerHTML='<div class="feat"><div class="fi">'+I.studios+'</div><small>À LA UNE</small><h3>Les Studios A&amp;M</h3><p>Le site des Studios, directement sur ton téléphone.</p><button class="get" data-id="studios" style="align-self:flex-start;background:rgba(255,255,255,.2);color:#fff">'+(ins.indexOf("studios")>=0?"Ouvrir":"Obtenir")+'</button></div>'+
-      '<div class="sec">Toutes les apps</div>'+CAT.filter(function(a){return !a.sys}).map(function(a){var on=ins.indexOf(a.id)>=0||DOCK.indexOf(a.id)>=0,dock=DOCK.indexOf(a.id)>=0;
+      '<div class="sec">Toutes les apps</div>'+CAT.filter(function(a){return !a.sys&&(!a.nat||N)}).map(function(a){var on=ins.indexOf(a.id)>=0||DOCK.indexOf(a.id)>=0,dock=DOCK.indexOf(a.id)>=0;
         return '<div class="srow">'+icoHtml(a.id)+'<div style="min-width:0"><b>'+esc(a.name)+'</b><div class="sub">'+esc(a.cat)+(a.url&&!a.frame?" · s\'ouvre dans le navigateur":"")+'</div><div class="sub" style="color:#5b6170">'+esc(a.d)+'</div></div><div style="text-align:center"><button class="get" data-id="'+a.id+'">'+(on?"Ouvrir":"Obtenir")+'</button>'+(on&&!dock?'<button class="srm" data-rm="'+a.id+'">Supprimer</button>':"")+'</div></div>'}).join("");
   }
   body().onclick=function(e){
@@ -1075,6 +1263,106 @@ R.dice=function(){
   draw();
 };
 
+
+/* ---------- notifications du téléphone (launcher) ---------- */
+var SYSN=[];
+function loadSys(){if(!N){SYSN=[];return}var j=nget("notifs");if(!j||j==="null"){SYSN=null;return}try{SYSN=JSON.parse(j)||[]}catch(e){SYSN=[]}SYSN.sort(function(a,b){return b.d-a.d})}
+function sysIco(n){return '<div class="ico">'+(n.i?'<img alt="" src="'+esc(n.i)+'">':'')+'</div>'}
+window.amosSysNotifs=function(){loadSys();if(shadeState)renderShade();renderLockNotifs()};
+window.amosSysNotif=function(o){
+  loadSys();if(shadeState)renderShade();renderLockNotifs();
+  if(!o||o.ongoing||DND||!S.get("banners",true))return;
+  var b=$("banner"),hide=isLocked()&&S.get("lockHide",false);
+  b.innerHTML=sysIco(o)+'<div><b></b><p></p></div>';
+  b.querySelector("b").textContent=hide?o.a:(o.t||o.a);b.querySelector("p").textContent=hide?"Nouvelle notification":(o.x||"");
+  b.className="show";vib(40);clearTimeout(bt);bt=setTimeout(function(){b.className=""},4200);
+  b.onclick=function(){b.className="";if(isLocked())askPin();else nget("notifOpen",o.k)};
+};
+function renderLockNotifs(){
+  var box=$("lockN");if(!box)return;
+  var L=(N&&SYSN&&S.get("lockNotifs",true))?SYSN.filter(function(n){return !n.ongoing}).slice(0,3):[];
+  var hide=S.get("lockHide",false);
+  box.innerHTML=L.map(function(n){return '<div class="ncard lockcard">'+sysIco(n)+'<div><small>'+esc(n.a)+" · "+ago(n.d)+'</small><b>'+esc(hide?"Notification":(n.t||n.a))+'</b>'+(hide?'':'<p>'+esc(n.x)+'</p>')+'</div></div>'}).join("");
+}
+
+/* ---------- retours du launcher ---------- */
+window.amosBack=function(){
+  if($("pin").className==="show"){$("pin").className="";pinMode=null;return}
+  if(shadeState){closeShade();return}
+  if(cur==="set"&&setBack&&setBack())return;
+  var g=document.querySelector("#winBody .view")||document.querySelector("#winBody .gal");if(g){g.remove();return}
+  if(/open/.test($("win").className)){closeApp();return}
+};
+window.amosHome=function(){if(shadeState)closeShade();if($("pin").className==="show"){$("pin").className="";pinMode=null}if(/open/.test($("win").className))closeApp()};
+var awayAt=0;
+window.amosResume=function(){
+  tick();loadSys();renderLockNotifs();if(shadeState)renderShade();natBattery();
+  if(cur==="set"&&setRedraw)setRedraw();
+  if(cur==="android"&&R.android.refresh)R.android.refresh();
+};
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){awayAt=Date.now();if(S.get("lockOnHide",!!N)&&!isLocked()&&S.get("setup",null))lock();}
+});
+
+/* ---------- batterie via le launcher ---------- */
+function natBattery(){if(!N)return;var d=njson("device");if(!d||d.battery==null)return;BAT.level=d.battery;BAT.charging=!!d.charging;$("sBat").style.width=BAT.level+"%";$("sPct").textContent=BAT.level+"%"}
+if(N){natBattery();setInterval(natBattery,60000)}
+
+/* ---------- verrouillage auto ---------- */
+var lastAct=Date.now();
+document.addEventListener("pointerdown",function(){lastAct=Date.now()},true);
+setInterval(function(){var m=S.get("autolock",0);if(m&&!isLocked()&&Date.now()-lastAct>m*60000)lock()},15000);
+
+/* ---------- retour haptique ---------- */
+document.addEventListener("click",function(e){if(e.target.closest(".app,.tile,.pk,.qb,.shut"))vib(12)},true);
+
+/* ---------- préférences d'affichage ---------- */
+var ACCENTS={orange:"#ff6a3d",bleu:"#2f80ed",vert:"#2fb36d",rose:"#e8456b",or:"#d99a1e"};
+function applyPrefs(){
+  var d=$("device").classList;
+  var tog=function(c,on){if(on)d.add(c);else d.remove(c)};
+  tog("nolabels",!S.get(key("labels"),true));
+  tog("nowidget",!S.get(key("widget"),true));
+  tog("noshortcuts",!S.get("shortcuts",true));
+  tog("calm",S.get("calm",false));
+  ["ic-s","ic-l","fs-s","fs-l"].forEach(function(c){d.remove(c)});
+  var ic=S.get(key("icons"),"m");if(ic!=="m")d.add("ic-"+ic);
+  var fs=S.get("fontsize","m");if(fs!=="m")d.add("fs-"+fs);
+  document.documentElement.style.setProperty("--accent",ACCENTS[S.get(key("accent"),"orange")]||ACCENTS.orange);
+  document.documentElement.style.setProperty("--gb",[5,14,26][S.get(key("glass"),1)]+"px");
+  $("sPct").style.display=S.get("batpct",true)?"":"none";
+  if(N){nget("keepScreenOn",!!S.get("keepOn",false))}
+}
+
+/* ---------- apps Android ---------- */
+var AAPPS=null,AICON={};
+function loadAndroidApps(cb){ncall("apps",[],function(list){AAPPS=list||[];AAPPS.forEach(function(a){AICON[a.p]=a.i});renderHome();cb&&cb(AAPPS)})}
+function pins(){return S.get(key("pins"),[])}
+function pinHtml(p){return '<button class="app" data-and="'+esc(p.p)+'" data-cls="'+esc(p.c||"")+'"><div class="ico aico">'+(AICON&&AICON[p.p]?'<img alt="" src="'+esc(AICON[p.p])+'">':'')+'</div><span>'+esc(p.n)+'</span></button>'}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-and]");if(!b||e.target.closest("#winBody"))return;e.stopPropagation();if(nget("launch",b.getAttribute("data-and"),b.getAttribute("data-cls"))!=="1")toast("Impossible d'ouvrir l'app")},true);
+
+R.android=function(){
+  var edit=false,q="";
+  function draw(){
+    actions([{t:edit?"OK":"Épingler",acc:edit,f:function(){edit=!edit;draw()}}]);
+    if(!AAPPS){body().innerHTML='<div class="empty">Chargement des apps…</div>';return}
+    var P=pins().map(function(x){return x.p});
+    var L=AAPPS.filter(function(a){return !q||a.n.toLowerCase().indexOf(q.toLowerCase())>=0});
+    body().innerHTML='<input class="field" id="aq" placeholder="Rechercher une app" autocomplete="off" style="margin-bottom:14px">'+
+      (edit?'<div class="sec">Touche une app pour l\'épingler sur ton écran d\'accueil A&amp;M</div>':'')+
+      '<div class="agrid">'+L.map(function(a){var on=P.indexOf(a.p)>=0;return '<button class="aapp'+(on?" pinned":"")+'" data-p="'+esc(a.p)+'" data-c="'+esc(a.c)+'"><div class="ico aico"><img alt="" src="'+esc(a.i)+'">'+(edit?'<em class="pinb">'+(on?"★":"+")+'</em>':'')+'</div><span>'+esc(a.n)+'</span></button>'}).join("")+'</div>'+
+      (L.length?'':'<div class="empty">Aucune app</div>');
+    var inp=$("aq");inp.value=q;inp.oninput=function(){q=this.value;var pos=this.selectionStart;draw();var i2=$("aq");i2.focus();try{i2.setSelectionRange(pos,pos)}catch(x){}};
+  }
+  body().onclick=function(e){var b=e.target.closest(".aapp");if(!b)return;var p=b.getAttribute("data-p"),c=b.getAttribute("data-c");
+    if(edit){var L=pins(),i=-1;L.forEach(function(x,j){if(x.p===p)i=j});
+      if(i>=0)L.splice(i,1);else{var a=AAPPS.filter(function(x){return x.p===p})[0];L.push({p:p,c:c,n:a?a.n:p})}
+      S.set(key("pins"),L);renderHome();draw();return}
+    if(nget("launch",p,c)!=="1")toast("Impossible d'ouvrir l'app")};
+  R.android.refresh=function(){loadAndroidApps(function(){if(cur==="android")draw()})};
+  draw();if(!AAPPS)R.android.refresh();
+};
+
 /* ---------- première installation ---------- */
 function runSetup(){
   var box=$("stBox"),order=["mael","abel"],idx=0;
@@ -1121,7 +1409,8 @@ window.addEventListener("deviceorientation",function(e){if(raf||e.gamma===null)r
   document.documentElement.style.setProperty("--lx",x.toFixed(0)+"%");document.documentElement.style.setProperty("--ly",y.toFixed(0)+"%")})});
 
 /* ---------- démarrage ---------- */
-applyWall();refreshHome();
+applyWall();applyPrefs();refreshHome();
+if(N){loadSys();renderLockNotifs();loadAndroidApps();applyBright()}
 if(!S.get("setup",null)||!S.get("pin.mael",null)||!S.get("pin.abel",null))runSetup();
 $("bootV").textContent="A&M OS "+VERSION;
 function bootDone(){$("boot").className="gone"}

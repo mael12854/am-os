@@ -1,5 +1,11 @@
 {
-  "version": "1.0.5",
+  "version": "1.1.0",
   "date": "2026-12-17",
-  "notes": ["Nouvelle icône Guinguette avec le vrai logo du site"]
+  "notes": [
+    "Réglages tout neufs : connexions, écran, sons, notifications, apparence, accueil, sécurité, batterie, système",
+    "Couleur d'accent, intensité du liquid glass, taille des icônes et du texte",
+    "Verrouillage auto et verrouillage quand l'écran s'éteint",
+    "Avec le launcher Android : vraies notifications du téléphone, apps Android, flash, empreinte, volume, Bluetooth, luminosité",
+    "Correction : le mode hors ligne remarche"
+  ]
 }
