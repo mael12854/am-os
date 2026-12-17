@@ -293,7 +293,8 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 /* bannière de notification */
 #banner{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:75;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:22px;color:#fff;background:linear-gradient(135deg,rgba(40,44,56,.72),rgba(20,22,30,.6));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 12px 30px rgba(0,0,0,.3);transform:translateY(-140%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 #banner.show{transform:none}
-#banner:not(.show){pointer-events:none}
+#banner:not(.show){pointer-events:none;opacity:0;visibility:hidden;transition:transform .4s,opacity .3s,visibility 0s .4s}
+#banner.show{opacity:1;visibility:visible}
 #banner .ico{width:40px;height:40px;border-radius:11px;box-shadow:none}
 #banner b{display:block;font-size:15px}
 #banner p{font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -451,7 +452,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 
 <script>
 (function(){
-var VERSION = "1.1.4";
+var VERSION = "1.1.5";
 
 /* ---------- stockage ---------- */
 var S = {

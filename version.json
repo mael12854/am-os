@@ -1,5 +1,5 @@
 {
-  "version": "1.1.4",
+  "version": "1.1.5",
   "date": "2026-12-17",
-  "notes": ["Barre d'état : icône Wi-Fi ou réseau mobile selon la vraie connexion"]
+  "notes": ["La barre de notification vide ne s'affiche plus en haut en plein écran"]
 }
