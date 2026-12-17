@@ -1,5 +1,5 @@
 {
-  "version": "1.1.9",
+  "version": "1.2.0",
   "date": "2026-12-17",
-  "notes": ["Apps ouvertes : les apps Android lancées depuis A&M OS apparaissent aussi"]
+  "notes": ["Apps ouvertes synchronisées avec les vraies apps du téléphone (avec le launcher 1.2)","Fermer une app la ferme vraiment","L'écran de verrouillage Android disparaît : seul celui d'A&M OS reste"]
 }
