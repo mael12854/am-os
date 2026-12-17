@@ -148,6 +148,11 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(HOME_URL);
         immersive();
+        // MIUI remet parfois les barres : on les recache
+        getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(v -> {
+            if ((v & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0 && Bridge.prefHideBars(this))
+                web.postDelayed(this::immersive, 1500);
+        });
     }
 
     private String webViewVersion() {
@@ -184,15 +189,20 @@ public class MainActivity extends AppCompatActivity {
 
     /** Cache les barres Android : A&M OS dessine sa propre barre d'état. */
     void immersive() {
+        View decor = getWindow().getDecorView();
         if (Bridge.prefHideBars(this)) {
-            web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                     | View.SYSTEM_UI_FLAG_FULLSCREEN
-                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+            decor.setSystemUiVisibility(flags);
+            if (web != null) web.setSystemUiVisibility(flags);
         } else {
-            web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         }
     }
 
