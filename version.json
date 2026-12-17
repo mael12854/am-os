@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "date": "2026-12-17",
-  "notes": ["Correction : le Store s'affiche correctement", "Google et Duolingo retirés du Store"]
+  "notes": ["Les apps web ne passent plus sous la barre du haut", "Le bouton « ouvrir à part » devient un petit rond discret en bas à gauche"]
 }
