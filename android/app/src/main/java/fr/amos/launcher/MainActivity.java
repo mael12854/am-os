@@ -10,7 +10,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
 import android.webkit.PermissionRequest;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.view.Gravity;
+import android.content.pm.PackageInfo;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -36,6 +41,8 @@ public class MainActivity extends AppCompatActivity {
 
     static MainActivity current;
     WebView web;
+    TextView diag;
+    private final StringBuilder errors = new StringBuilder();
     private PermissionRequest pendingRequest;
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
@@ -54,7 +61,18 @@ public class MainActivity extends AppCompatActivity {
         WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        diag = new TextView(this);
+        diag.setTextColor(0xFFDDDDDD);
+        diag.setTextSize(13);
+        diag.setPadding(40, 140, 40, 40);
+        diag.setGravity(Gravity.TOP);
+        diag.setBackgroundColor(0xEE121215);
+        diag.setText("A&M OS\nChargement…\n\nMoteur web : " + webViewVersion());
+        diag.setOnClickListener(v -> diag.setVisibility(View.GONE));
+        root.addView(diag, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -84,9 +102,30 @@ public class MainActivity extends AppCompatActivity {
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
                 if (req.isForMainFrame()) showOffline();
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                // Vérifie qu'A&M OS a bien démarré ; sinon affiche le diagnostic
+                view.postDelayed(() -> view.evaluateJavascript(
+                        "(function(){var d=document.getElementById('device');return d?(d.offsetWidth+'x'+d.offsetHeight+' '+(window.__amosOk?'ok':'nojs')):'nodevice'})()",
+                        r -> {
+                            String res = r == null ? "" : r.replace("\"", "");
+                            boolean good = res.endsWith(" ok") && !res.startsWith("0x") && !res.contains("x0 ");
+                            if (good && errors.length() == 0) diag.setVisibility(View.GONE);
+                            else showDiag("Page : " + res);
+                        }), 4000);
+            }
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR && errors.length() < 1500) {
+                    errors.append("• ").append(m.message()).append(" (ligne ").append(m.lineNumber()).append(")\n");
+                }
+                return false;
+            }
+
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
@@ -109,6 +148,25 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(HOME_URL);
         immersive();
+    }
+
+    private String webViewVersion() {
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                PackageInfo p = WebView.getCurrentWebViewPackage();
+                if (p != null) return p.packageName + " " + p.versionName;
+            }
+        } catch (Exception ignored) { }
+        return "inconnu";
+    }
+
+    private void showDiag(String state) {
+        runOnUiThread(() -> {
+            diag.setVisibility(View.VISIBLE);
+            diag.setText("A&M OS — diagnostic\n\nMoteur web : " + webViewVersion() + "\n" + state
+                    + "\n\nErreurs :\n" + (errors.length() == 0 ? "aucune" : errors.toString())
+                    + "\n\n(Fais une capture d'écran et envoie-la. Touche pour fermer.)");
+        });
     }
 
     private void showOffline() {

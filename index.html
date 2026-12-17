@@ -1414,7 +1414,7 @@ if(N){loadSys();renderLockNotifs();loadAndroidApps();applyBright()}
 if(!S.get("setup",null)||!S.get("pin.mael",null)||!S.get("pin.abel",null))runSetup();
 $("bootV").textContent="A&M OS "+VERSION;
 function bootDone(){$("boot").className="gone"}
-setTimeout(bootDone,2600);$("boot").addEventListener("click",bootDone);
+setTimeout(bootDone,2600);window.__amosOk=1;$("boot").addEventListener("click",bootDone);
 setTimeout(checkUpdate,1500);
 setInterval(checkUpdate,30*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate()});
