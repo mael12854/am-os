@@ -451,7 +451,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 
 <script>
 (function(){
-var VERSION = "1.1.3";
+var VERSION = "1.1.4";
 
 /* ---------- stockage ---------- */
 var S = {
@@ -544,7 +544,11 @@ if(navigator.getBattery){navigator.getBattery().then(function(b){function u(){BA
 else $("sPct").textContent="";
 var WIFI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5l3.2-4a5 5 0 0 0-6.4 0z"/><path d="M5.6 12.5l1.9 2.4a7.2 7.2 0 0 1 9 0l1.9-2.4a10.3 10.3 0 0 0-12.8 0z" opacity=".95"/><path d="M2.4 8.5l1.9 2.4a12.3 12.3 0 0 1 15.4 0l1.9-2.4a15.4 15.4 0 0 0-19.2 0z" opacity=".95"/></svg>';
 var NOWIFI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9.5 16a4 4 0 0 1 5 0M4 4l16 16"/></svg>';
-function net(){$("sNet").innerHTML=navigator.onLine?WIFI:NOWIFI;$("sNet").style.display="inline-flex"}
+var CELL='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.5" height="6" rx="1"/><rect x="8.5" y="11" width="3.5" height="10" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="3" width="3" height="18" rx="1" opacity=".45"/></svg>';
+function netType(){var c=navigator.connection;if(!navigator.onLine)return "off";if(N){var w=njson("wifi");if(w&&w.connected)return "wifi";if(w&&w.online)return "cell"}if(c&&c.type){if(c.type==="cellular")return "cell";if(c.type==="wifi")return "wifi"}return "wifi"}
+function netIcon(){var t=netType();return t==="off"?NOWIFI:t==="cell"?CELL:WIFI}
+function net(){$("sNet").innerHTML=netIcon();$("sNet").style.display="inline-flex"}
+if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener("change",function(){net();if(shadeState)renderShade()});
 net();window.addEventListener("online",function(){net();if(shadeState)renderShade()});window.addEventListener("offline",function(){net();if(shadeState)renderShade()});
 
 /* ---------- toast ---------- */
@@ -1125,7 +1129,7 @@ var IC={
 function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 var NIGHT=S.get("night",false),BRIGHT=S.get("bright",100);
 var TILES={
- wifi:{n:"Internet",on:function(){return navigator.onLine},sub:function(){var c=navigator.connection;return navigator.onLine?(c&&c.effectiveType?"Connecté · "+c.effectiveType.toUpperCase():"Connecté"):"Hors ligne"},f:function(){if(N){closeShade();nget("openSettings","wifi");return}toast(navigator.onLine?"Connecté à internet":"Pas de connexion")}},
+ wifi:{n:"Internet",on:function(){return navigator.onLine},sub:function(){var t=netType();return t==="off"?"Hors ligne":t==="cell"?"Données mobiles":"Wi-Fi"},f:function(){if(N){closeShade();nget("openSettings","wifi");return}toast(navigator.onLine?"Connecté à internet":"Pas de connexion")}},
  dnd:{n:"Ne pas déranger",on:function(){return DND},f:function(){DND=!DND;S.set("dnd",DND)}},
  torch:{n:"Lampe",on:function(){return TORCH.on},f:function(){toggleTorch()}},
  full:{n:"Plein écran",on:isFull,f:function(){var d=document.documentElement;if(isFull()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{var r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){var pr=r.call(d);if(pr&&pr.catch)pr.catch(function(){toast("Plein écran indisponible ici")})}else toast("Plein écran indisponible ici")}setTimeout(renderShade,300)}},
@@ -1151,11 +1155,11 @@ var DEF_TILES=N?["wifi","bt","torch","ring","dnd","rot","cam","lock"]:["wifi","d
 var shadeState=0,editTiles=false;
 function myTiles(){return S.get(key("tiles"),DEF_TILES).filter(function(t){return TILES[t]&&(!TILES[t].nat||N)&&!(N&&t==="full")})}
 function tileHtml(id,mode){var t=TILES[id],on=t.on&&t.on();
-  return '<button class="tile'+(on?" on":"")+'" data-t="'+id+'" aria-label="'+esc(t.n)+'">'+(mode?'<em>'+(mode==="rm"?"−":"+")+'</em>':"")+IC[id]+'<span class="tl2">'+esc(t.sub?t.sub():t.n)+'</span></button>'}
+  return '<button class="tile'+(on?" on":"")+'" data-t="'+id+'" aria-label="'+esc(t.n)+'">'+(mode?'<em>'+(mode==="rm"?"−":"+")+'</em>':"")+(id==="wifi"?netIcon():IC[id])+'<span class="tl2">'+esc(t.sub?t.sub():t.n)+'</span></button>'}
 function renderShade(){
   var sh=$("shade"),d=new Date(),L=notifs(),locked=isLocked();
   sh.className=shadeState===2?"c2":shadeState===1?"c1":"";
-  var head='<div class="shh"><span class="t">'+pad(d.getHours())+":"+pad(d.getMinutes())+'</span><span class="d">'+JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+'</span><span class="r">'+(shadeState===2?"A&amp;M · ":"")+(navigator.onLine?WIFI:NOWIFI)+(BAT.level!==null?BAT.level+"%"+(BAT.charging?" ⚡":""):"")+'</span></div>';
+  var head='<div class="shh"><span class="t">'+pad(d.getHours())+":"+pad(d.getMinutes())+'</span><span class="d">'+JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+'</span><span class="r">'+(shadeState===2?"A&amp;M · ":"")+netIcon()+(BAT.level!==null?BAT.level+"%"+(BAT.charging?" ⚡":""):"")+'</span></div>';
   if(editTiles){
     var mine=myTiles(),rest=Object.keys(TILES).filter(function(k){return mine.indexOf(k)<0&&(!TILES[k].nat||N)&&!(N&&k==="full")});
     sh.innerHTML=head+'<div class="tedit"><div class="sec">Touche une tuile pour la retirer</div><div class="tiles" id="tMine">'+mine.map(function(k){return tileHtml(k,"rm")}).join("")+'</div><div class="sec">Ajouter</div><div class="tiles" id="tRest">'+(rest.length?rest.map(function(k){return tileHtml(k,"add")}).join(""):'<div class="nempty" style="grid-column:1/-1">Toutes les tuiles sont déjà là</div>')+'</div></div><div class="shfoot" style="display:flex"><button id="tReset">Par défaut</button><button id="tDone" style="background:#fff;color:#15233d">OK</button></div>';

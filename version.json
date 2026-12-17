@@ -1,5 +1,5 @@
 {
-  "version": "1.1.3",
+  "version": "1.1.4",
   "date": "2026-12-17",
-  "notes": ["Le « Bonjour » de bienvenue s'écrit à la main, au stylo","Notifications : glisse sur le côté ou touche × pour en effacer une","Le volet ne clignote plus et se fait défiler sans se fermer","Les vieilles notifs de mise à jour disparaissent toutes seules"]
+  "notes": ["Barre d'état : icône Wi-Fi ou réseau mobile selon la vraie connexion"]
 }
