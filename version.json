@@ -1,5 +1,5 @@
 {
-  "version": "1.1.7",
+  "version": "1.1.8",
   "date": "2026-12-17",
-  "notes": ["Launcher : dock et widget sans bande claire sur les vieux téléphones","Boutons de l'installation et clavier du code plus fiables","Plus de cadre jaune autour des boutons"]
+  "notes": ["Nouveau : touche deux fois la barre du bas pour voir les apps ouvertes","Glisse une carte vers le haut (ou ×) pour fermer une app"]
 }
