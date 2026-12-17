@@ -8,8 +8,8 @@ android {
         applicationId "fr.amos.launcher"
         minSdk 24
         targetSdk 34
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
-        versionName "1.1.0"
+        versionCode = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+        versionName = "1.1.0"
     }
 
     signingConfigs {
