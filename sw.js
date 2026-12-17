@@ -1,5 +1,5 @@
 // A&M OS — service worker. Change VERSION à chaque mise à jour.
-var VERSION = "1.1.8";
+var VERSION = "1.1.9";
 var CACHE = "amos-" + VERSION;
 var FILES = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "allura.woff2"];
 

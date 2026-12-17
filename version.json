@@ -1,5 +1,5 @@
 {
-  "version": "1.1.8",
+  "version": "1.1.9",
   "date": "2026-12-17",
-  "notes": ["Nouveau : touche deux fois la barre du bas pour voir les apps ouvertes","Glisse une carte vers le haut (ou ×) pour fermer une app"]
+  "notes": ["Apps ouvertes : les apps Android lancées depuis A&M OS apparaissent aussi"]
 }

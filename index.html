@@ -480,7 +480,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 <script>
 window.onerror=function(m,src,l,c){try{var t=document.getElementById("toast");if(t){t.textContent="Erreur : "+m+" (ligne "+l+")";t.className="show";setTimeout(function(){t.className=""},8000)}}catch(e){}return false};
 (function(){
-var VERSION = "1.1.8";
+var VERSION = "1.1.9";
 
 /* ---------- stockage ---------- */
 var S = {
@@ -611,7 +611,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("pin")
 /* ---------- fenêtre d'app ---------- */
 var cur=null,cleanup=null;
 function openApp(id){
-  closeSwitcher();var RC=S.get(key("recent"),[]).filter(function(x){return x!==id&&app(x)});RC.unshift(id);if(RC.length>10)RC.length=10;S.set(key("recent"),RC);
+  closeSwitcher();if(app(id))pushRecent(id);
   cur=id;if(cleanup){cleanup();cleanup=null}
   $("winAct").innerHTML="";$("winBody").innerHTML="";
   var a=app(id);
@@ -634,23 +634,31 @@ var lastBarTap=0,barTimer=null;
 function barTap(single){var now=Date.now();if(now-lastBarTap<320){clearTimeout(barTimer);lastBarTap=0;openSwitcher();return}lastBarTap=now;clearTimeout(barTimer);barTimer=setTimeout(function(){lastBarTap=0;if(single)single()},320)}
 $("homeBtn").addEventListener("click",function(){barTap(function(){closeApp()})});
 $("homeBar").addEventListener("click",function(){barTap(null)});
-function swCard(id){var a=app(id);if(!a)return "";var live=id===cur;
+function swCard(id){
+  if(isAndRec(id)){var r=andRec(id),ic=AICON&&AICON[r.p]?'<img alt="" src="'+esc(AICON[r.p])+'">':"";
+    return '<div class="swc" data-sw="'+esc(id)+'"><div class="swh"><div class="ico aico">'+ic+'</div><span>'+esc(r.n)+'</span></div><div class="swp" data-swo="'+esc(id)+'"><div class="bigico">'+ic+'</div><b>'+esc(r.n)+'</b><small>App Android</small><button class="swx" data-swx="'+esc(id)+'" aria-label="Retirer">×</button></div></div>'}
+  var a=app(id);if(!a)return "";var live=id===cur;
   return '<div class="swc" data-sw="'+id+'"><div class="swh">'+icoHtml(id)+'<span>'+esc(a.name)+'</span></div><div class="swp" data-swo="'+id+'"><div class="bigico">'+(I[id]||"")+'</div><b>'+esc(a.name)+'</b><small>'+(live?"Ouverte":esc(a.cat||""))+'</small><button class="swx" data-swx="'+id+'" aria-label="Fermer">×</button></div></div>'}
+function isAndRec(x){return typeof x==="string"&&x.indexOf("a:")===0}
+function andRec(x){var p=x.slice(2).split("|");return {p:p[0],c:p[1]||"",n:p.slice(2).join("|")||p[0]}}
+function recValid(x){return isAndRec(x)?!!N:!!app(x)}
+function pushRecent(x){var RC=S.get(key("recent"),[]).filter(function(y){return y!==x&&!(isAndRec(x)&&isAndRec(y)&&andRec(y).p===andRec(x).p)});RC.unshift(x);if(RC.length>12)RC.length=12;S.set(key("recent"),RC)}
+function launchAndroid(p,c,n){if(nget("launch",p,c)==="1"){pushRecent("a:"+p+"|"+(c||"")+"|"+(n||p));return true}toast("Impossible d'ouvrir l'app");return false}
 function openSwitcher(){
   if(isLocked())return;if(shadeState)closeShade();
-  var RC=S.get(key("recent"),[]).filter(function(x){return app(x)});
+  var RC=S.get(key("recent"),[]).filter(recValid);
   var w=$("swt");
   w.innerHTML=RC.length?'<div class="swrow" id="swr">'+RC.map(swCard).join("")+'</div><div class="swfoot"><button id="swAll">Tout fermer</button><button id="swHome">Accueil</button></div>':'<div class="swempty">Aucune app ouverte récemment</div><div class="swfoot"><button id="swHome">Accueil</button></div>';
   w.className="show";vib(15);
 }
 function closeSwitcher(){var w=$("swt");if(w&&w.className){w.className="";}}
-function swRemove(id,el){var RC=S.get(key("recent"),[]).filter(function(x){return x!==id});S.set(key("recent"),RC);if(id===cur)closeApp(true);
+function swRemove(id,el){var RC=S.get(key("recent"),[]).filter(function(x){return x!==id});S.set(key("recent"),RC);if(!isAndRec(id)&&id===cur)closeApp(true);
   var go=function(){if(!RC.length){openSwitcher()}else if(el&&el.parentNode)el.parentNode.removeChild(el)};if(el){el.classList.add("gone");setTimeout(go,230)}else go()}
 $("swt").addEventListener("click",function(e){
   var x=e.target.closest("[data-swx]");if(x){swRemove(x.getAttribute("data-swx"),x.closest(".swc"));return}
-  if(e.target.closest("#swAll")){S.set(key("recent"),[]);if(cur)closeApp(true);closeSwitcher();return}
+  if(e.target.closest("#swAll")){var rc=S.get(key("recent"),[]);S.set(key("recent"),[]);if(cur)closeApp(true);closeSwitcher();return}
   if(e.target.closest("#swHome")){closeSwitcher();if(cur)closeApp();return}
-  var o=e.target.closest("[data-swo]");if(o){var id=o.getAttribute("data-swo");closeSwitcher();if(id!==cur)openApp(id);return}
+  var o=e.target.closest("[data-swo]");if(o){var id=o.getAttribute("data-swo");closeSwitcher();if(isAndRec(id)){var r=andRec(id);launchAndroid(r.p,r.c,r.n);return}if(id!==cur)openApp(id);return}
   if(e.target.id==="swt"||e.target.classList.contains("swrow"))closeSwitcher();
 });
 /* glisser une carte vers le haut pour fermer l'app */
@@ -1431,7 +1439,7 @@ var AAPPS=null,AICON={};
 function loadAndroidApps(cb){ncall("apps",[],function(list){AAPPS=list||[];AAPPS.forEach(function(a){AICON[a.p]=a.i});renderHome();cb&&cb(AAPPS)})}
 function pins(){return S.get(key("pins"),[])}
 function pinHtml(p){return '<button class="app" data-and="'+esc(p.p)+'" data-cls="'+esc(p.c||"")+'"><div class="ico aico">'+(AICON&&AICON[p.p]?'<img alt="" src="'+esc(AICON[p.p])+'">':'')+'</div><span>'+esc(p.n)+'</span></button>'}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-and]");if(!b||e.target.closest("#winBody"))return;e.stopPropagation();if(nget("launch",b.getAttribute("data-and"),b.getAttribute("data-cls"))!=="1")toast("Impossible d'ouvrir l'app")},true);
+document.addEventListener("click",function(e){var b=e.target.closest("[data-and]");if(!b||e.target.closest("#winBody"))return;e.stopPropagation();var nm=(b.querySelector("span")||{}).textContent||"";launchAndroid(b.getAttribute("data-and"),b.getAttribute("data-cls"),nm)},true);
 
 R.android=function(){
   var edit=false,q="";
@@ -1450,7 +1458,7 @@ R.android=function(){
     if(edit){var L=pins(),i=-1;L.forEach(function(x,j){if(x.p===p)i=j});
       if(i>=0)L.splice(i,1);else{var a=AAPPS.filter(function(x){return x.p===p})[0];L.push({p:p,c:c,n:a?a.n:p})}
       S.set(key("pins"),L);renderHome();draw();return}
-    if(nget("launch",p,c)!=="1")toast("Impossible d'ouvrir l'app")};
+    var aa=AAPPS.filter(function(x){return x.p===p})[0];launchAndroid(p,c,aa?aa.n:p)};
   R.android.refresh=function(){loadAndroidApps(function(){if(cur==="android")draw()})};
   draw();if(!AAPPS)R.android.refresh();
 };
