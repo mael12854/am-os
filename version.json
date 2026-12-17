@@ -1,11 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "date": "2026-12-17",
-  "notes": [
-    "Réglages tout neufs : connexions, écran, sons, notifications, apparence, accueil, sécurité, batterie, système",
-    "Couleur d'accent, intensité du liquid glass, taille des icônes et du texte",
-    "Verrouillage auto et verrouillage quand l'écran s'éteint",
-    "Avec le launcher Android : vraies notifications du téléphone, apps Android, flash, empreinte, volume, Bluetooth, luminosité",
-    "Correction : le mode hors ligne remarche"
-  ]
+  "notes": ["Compatibilité avec les anciens navigateurs Android (écran noir sur le launcher)"]
 }
