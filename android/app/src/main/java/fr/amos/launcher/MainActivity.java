@@ -111,7 +111,7 @@ public class MainActivity extends AppCompatActivity {
                         r -> {
                             String res = r == null ? "" : r.replace("\"", "");
                             boolean good = res.endsWith(" ok") && !res.startsWith("0x") && !res.contains("x0 ");
-                            if (good && errors.length() == 0) diag.setVisibility(View.GONE);
+                            if (good) diag.setVisibility(View.GONE);
                             else showDiag("Page : " + res);
                         }), 4000);
             }
