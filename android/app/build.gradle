@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'fr.amos.launcher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "fr.amos.launcher"
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+        versionName "1.1.0"
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv("AMOS_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("AMOS_KS_PASS")
+                keyAlias "amos"
+                keyPassword System.getenv("AMOS_KS_PASS")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv("AMOS_KEYSTORE") ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.core:core:1.12.0'
+}
