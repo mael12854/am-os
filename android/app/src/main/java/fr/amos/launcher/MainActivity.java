@@ -55,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
         // A&M OS s'affiche au-dessus de l'écran de verrouillage Android
         if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true);
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        disableAndroidLock();
         if (Build.VERSION.SDK_INT >= 28) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -209,6 +210,19 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    static android.app.KeyguardManager.KeyguardLock kgLock;
+
+    /** Coupe l'écran « glisser pour déverrouiller » d'Android (seulement s'il n'y a pas de code Android). */
+    @SuppressWarnings("deprecation")
+    void disableAndroidLock() {
+        try {
+            android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            if (km == null || km.isDeviceSecure() || !Bridge.prefs(this).getBoolean("noAndroidLock", true)) return;
+            if (kgLock == null) kgLock = km.newKeyguardLock("amos");
+            kgLock.disableKeyguard();
+        } catch (Exception ignored) { }
+    }
+
     /** Envoie un appel JavaScript à A&M OS (depuis n'importe quel thread). */
     void js(final String code) {
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); });
@@ -225,6 +239,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         current = this;
         immersive();
+        disableAndroidLock();
         js("window.amosResume&&amosResume()");
     }
 
