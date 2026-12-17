@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "date": "2026-12-17",
-  "notes": ["Google et Duolingo retirés du Store (ils s'ouvraient dans un autre onglet)"]
+  "notes": ["Correction : le Store s'affiche correctement", "Google et Duolingo retirés du Store"]
 }
