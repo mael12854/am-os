@@ -480,7 +480,7 @@ textarea.field{min-height:55vh;resize:none;line-height:1.5}
 <script>
 window.onerror=function(m,src,l,c){try{var t=document.getElementById("toast");if(t){t.textContent="Erreur : "+m+" (ligne "+l+")";t.className="show";setTimeout(function(){t.className=""},8000)}}catch(e){}return false};
 (function(){
-var VERSION = "1.2.0";
+var VERSION = "1.3.0";
 
 /* ---------- stockage ---------- */
 var S = {
@@ -506,6 +506,97 @@ var MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","se
 var USERS={mael:{name:"Maël",color:"#ff6a3d"},abel:{name:"Abel",color:"#2f80ed"}};
 var user=S.get("user","mael");
 function key(k){return user+"."+k}
+/* ---------- cloud A&M (Supabase) ---------- */
+var CL={url:"https://sjbnrhwdvfqsdranqisq.supabase.co/rest/v1/rpc/",key:"sb_publishable_-abgThPyF_SfviHvh-NJnA__JejOsSc",
+  SYNC:["notes","todo","paint","wall","accent","glass","icons","labels","widget","tiles","apps"],q:{},qt:0,busy:0,last:0,msgs:null};
+function rpc(fn,args){
+  return fetch(CL.url+fn,{method:"POST",headers:{"apikey":CL.key,"Authorization":"Bearer "+CL.key,"Content-Type":"application/json"},body:JSON.stringify(args||{})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.message)||("HTTP "+r.status));return j})});
+}
+function sinceOf(n){var d=Date.parse(n);return isNaN(d)?null:new Date(d-10000).toISOString()}
+function tok(u){return S.get("cloud.tok."+u,null)}
+function cloudOn(){return !!(tok("mael")||tok("abel"))}
+function anyTok(){return tok(user)||tok("mael")||tok("abel")}
+function syncTarget(k){
+  if(k==="proj")return {o:"shared",k:"proj"};
+  var p=k.indexOf(".");if(p<0)return null;var u=k.slice(0,p),s=k.slice(p+1);
+  if((u==="mael"||u==="abel")&&CL.SYNC.indexOf(s)>=0)return {o:u,k:s};
+  return null;
+}
+var _sset=S.set;
+S.set=function(k,v){_sset(k,v);var t=syncTarget(k);if(t&&cloudOn()){CL.q[t.o+"|"+t.k]=1;clearTimeout(CL.qt);CL.qt=setTimeout(cloudPush,1200)}};
+function cloudPush(){
+  var ks=Object.keys(CL.q);if(!ks.length)return Promise.resolve();
+  CL.q={};
+  return Promise.all(ks.map(function(id){var o=id.split("|")[0],k=id.split("|")[1];
+    var t=o==="shared"?anyTok():tok(o);if(!t)return null;
+    var lk=o==="shared"?k:o+"."+k,v=S.get(lk,null);
+    return rpc("amos_push",{p_token:t,p_owner:o,p_key:k,p_value:v}).then(function(r){if(r&&r.error==="session")cloudLost(o)},function(){CL.q[id]=1});
+  }));
+}
+function cloudLost(u){if(u==="shared")return;try{localStorage.removeItem("amos.cloud.tok."+u)}catch(e){}}
+function cloudApply(rows,u){
+  var mine=false;
+  rows.forEach(function(r){var lk=r.o==="shared"?r.k:r.o+"."+r.k;if(CL.q[r.o+"|"+r.k])return;
+    if(syncTarget(lk)){_sset(lk,r.v);if(r.o===user||r.o==="shared")mine=true}});
+  return mine;
+}
+function cloudPull(){
+  var us=["mael","abel"].filter(function(u){return tok(u)});
+  if(!us.length||CL.busy||!navigator.onLine)return Promise.resolve();
+  CL.busy=1;
+  return cloudPush().then(function(){return Promise.all(us.map(function(u){
+    return rpc("amos_pull",{p_token:tok(u),p_since:S.get("cloud.since."+u,null)}).then(function(r){
+      if(r.error==="session"){cloudLost(u);return false}
+      var ch=cloudApply(r.rows||[],u);_sset("cloud.since."+u,sinceOf(r.now));return ch});
+  }))}).then(function(chs){
+    CL.last=Date.now();
+    if(chs.indexOf(true)>=0){applyWall();applyPrefs();if(!$("win").classList.contains("open")){renderHome();refreshHome()}}
+    return cloudMsgs();
+  }).then(function(){CL.busy=0},function(){CL.busy=0});
+}
+/* premier lien d'un profil : envoie ce qui n'est pas encore en ligne */
+function cloudLink(u,token){
+  _sset("cloud.tok."+u,token);
+  return rpc("amos_pull",{p_token:token,p_since:null}).then(function(r){
+    var have={};(r.rows||[]).forEach(function(x){have[x.o+"|"+x.k]=1});
+    CL.SYNC.forEach(function(k){if(!have[u+"|"+k]&&localStorage.getItem("amos."+u+"."+k)!==null)CL.q[u+"|"+k]=1});
+    if(!have["shared|proj"]&&localStorage.getItem("amos.proj")!==null)CL.q["shared|proj"]=1;
+    cloudApply(r.rows||[],u);_sset("cloud.since."+u,sinceOf(r.now));
+    return cloudPush();
+  }).then(function(){applyWall();applyPrefs();renderHome();refreshHome();cloudMsgs()},function(){});
+}
+/* connexion avec le code : renvoie une promesse {ok, err} */
+function cloudAuth(u,c){
+  if(!navigator.onLine)return Promise.resolve({ok:false,off:true});
+  return rpc("amos_status").then(function(st){
+    return rpc(st[u]?"amos_login":"amos_register",{p_user:u,p_pin:c});
+  }).then(function(r){
+    if(r.token){_sset("pin."+u,hashPin(c));return cloudLink(u,r.token).then(function(){return {ok:true}})}
+    return {ok:false,err:r.error,left:r.left};
+  },function(){return {ok:false,off:true}});
+}
+/* mots */
+function cloudMsgs(){
+  var t=anyTok();if(!t)return Promise.resolve();
+  var L=S.get("cloud.msgs",[]),after=L.length?L[L.length-1].id:0,first=S.get("cloud.msgInit",0)===0;
+  return rpc("amos_msgs",{p_token:t,p_after:after}).then(function(r){
+    if(!r||!r.length||r.error){if(first)_sset("cloud.msgInit",1);return}
+    L=L.concat(r);if(L.length>300)L=L.slice(L.length-300);_sset("cloud.msgs",L);
+    if(!first)r.forEach(function(m){var to=m.f==="mael"?"abel":"mael";if(tok(to))notify("msg","Mot de "+USERS[m.f].name,m.t,to)});
+    _sset("cloud.msgInit",1);
+    refreshHome();if(cur==="msg"&&R.msg.redraw)R.msg.redraw();
+  },function(){});
+}
+function msgList(){return cloudOn()?S.get("cloud.msgs",[]):S.get("msg",[])}
+var _clIv=0;
+function cloudLoop(){clearInterval(_clIv);_clIv=setInterval(function(){
+  if(document.hidden)return;
+  if(cur==="msg")cloudMsgs();
+  if(Date.now()-CL.last>30000)cloudPull();
+},4000)}
+window.addEventListener("online",function(){cloudPull()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)cloudPull()});
 
 /* ---------- icônes ---------- */
 var I={
@@ -600,7 +691,7 @@ function renderWho(){
 }
 renderWho();
 $("who").addEventListener("click",function(e){var b=e.target.closest(".prof");if(!b)return;user=b.getAttribute("data-u");S.set("user",user);renderWho();applyWall();tick();renderHome()});
-function unlock(){if(N&&nget("keyguard")!=="none")ncall("dismissKeyguard",[],function(){});$("lock").className="gone";$("device").classList.remove("locked");lastAct=Date.now();refreshHome();loadSys()}
+function unlock(){if(N&&nget("keyguard")!=="none")ncall("dismissKeyguard",[],function(){});$("lock").className="gone";$("device").classList.remove("locked");lastAct=Date.now();refreshHome();loadSys();cloudPull()}
 function lock(){closeSwitcher();if(shadeState)closeShade();closeApp(true);$("lock").className="";$("device").classList.add("locked");renderWho();renderLockNotifs()}
 $("swipe").addEventListener("click",askPin);
 var y0=null;
@@ -699,7 +790,7 @@ function refreshHome(){
   $("wTask").textContent=left?left+" chose"+(left>1?"s":"")+" à faire":"Rien à faire, profite";
   var b=document.querySelectorAll('[data-badge="todo"]');
   for(var i=0;i<b.length;i++){b[i].style.display=left?"grid":"none";b[i].textContent=left}
-  var seen=S.get(key("msgSeen"),0),un=S.get("msg",[]).filter(function(x){return x.f!==user&&x.d>seen}).length;
+  var seen=S.get(key("msgSeen"),0),un=msgList().filter(function(x){return x.f!==user&&x.d>seen}).length;
   var mb=document.querySelectorAll('[data-badge="msg"]');for(var q=0;q<mb.length;q++){mb[q].style.display=un?"grid":"none";mb[q].textContent=un}
   var m=document.querySelectorAll('[data-badge="set"]');
   for(var j=0;j<m.length;j++){m[j].style.display=pendingUpdate?"grid":"none";m[j].textContent="1"}
@@ -837,16 +928,23 @@ R.calc=function(){
 };
 
 R.msg=function(){
-  var M=S.get("msg",[{f:"abel",t:"Bienvenue sur A&M OS ! Ici on se laisse des mots quand on passe sur l'appareil.",d:Date.now()}]);
+  function M(){var L=msgList();return L.length?L:[{f:"abel",t:"Bienvenue sur A&M OS ! Ici on se laisse des mots.",d:Date.now()}]}
+  var sending=false;
   function draw(){
-    var other=user==="mael"?"abel":"mael";
-    body().innerHTML='<div class="sec">Mots laissés sur cet appareil</div><div id="ml" style="display:flex;flex-direction:column">'+M.map(function(m){var me=m.f===user,d=new Date(m.d);
+    var other=user==="mael"?"abel":"mael",on=cloudOn(),mine=!!tok(user);
+    var keep=$("mi")?$("mi").value:"";
+    body().innerHTML='<div class="sec">'+(on?(mine?"Mots synchronisés entre vos appareils":"Connecte ton profil pour envoyer en ligne"):"Mots laissés sur cet appareil")+'</div><div id="ml" style="display:flex;flex-direction:column">'+M().map(function(m){var me=m.f===user,d=new Date(m.d);
       return '<div style="align-self:'+(me?"flex-end":"flex-start")+';max-width:80%;margin-bottom:10px"><div style="padding:10px 14px;border-radius:18px;background:'+(me?USERS[m.f].color:"#fff")+';color:'+(me?"#fff":"inherit")+'">'+esc(m.t)+'</div><div class="sub" style="font-size:12px;color:var(--muted);margin:3px 8px;text-align:'+(me?"right":"left")+'">'+USERS[m.f].name+" · "+pad(d.getHours())+":"+pad(d.getMinutes())+'</div></div>'}).join("")+'</div>'+
-      '<form id="mf" style="display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px"><input class="field" id="mi" placeholder="Un mot pour '+USERS[other].name+'…" autocomplete="off"><button class="pill acc">Envoyer</button></form>';
-    $("mf").onsubmit=function(e){e.preventDefault();var v=$("mi").value.trim();if(!v)return;M.push({f:user,t:v,d:Date.now()});notify("msg","Nouveau mot de "+USERS[user].name,v,other);if(M.length>200)M.shift();S.set("msg",M);draw();body().scrollTop=1e6};
+      '<form id="mf" style="display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px"><input class="field" id="mi" placeholder="Un mot pour '+USERS[other].name+'…" autocomplete="off" maxlength="2000"><button class="pill acc">Envoyer</button></form>';
+    $("mi").value=keep;
+    $("mf").onsubmit=function(e){e.preventDefault();var v=$("mi").value.trim();if(!v||sending)return;
+      if(mine){sending=true;rpc("amos_send",{p_token:tok(user),p_body:v}).then(function(r){sending=false;if(r&&r.error){toast("Pas envoyé : "+r.error);return}$("mi").value="";cloudMsgs()},function(){sending=false;toast("Pas de connexion, mot non envoyé")});return}
+      if(on){toast("Déverrouille avec ton code connecté pour envoyer");return}
+      var L=S.get("msg",[]);L.push({f:user,t:v,d:Date.now()});notify("msg","Nouveau mot de "+USERS[user].name,v,other);if(L.length>200)L.shift();S.set("msg",L);$("mi").value="";draw();body().scrollTop=1e6};
     body().scrollTop=1e6;
   }
-  draw();
+  R.msg.redraw=draw;
+  draw();if(cloudOn())cloudMsgs();
 };
 
 R.set=function(){
@@ -919,7 +1017,11 @@ R.set=function(){
       sec("Apps")+list(bt("store","Ajouter ou supprimer des apps","Store A&M",function(){openApp("store")}),N?bt("and","Épingler des apps Android",pins().length+" épinglée"+(pins().length>1?"s":""),function(){openApp("android")}):"");
   };
   P.sec=function(){
-    return sec("Profil")+list(bt("cp","Changer mon code","",function(){changePin()}),tg("fp","Déverrouiller avec l'empreinte",fpSupported()?"Capteur du téléphone":(N&&nget("biometricAvailable")==="none"?"Ajoute d'abord une empreinte dans Android":"Non disponible ici"),!!S.get("fp."+user,null),function(on){if(!on){try{localStorage.removeItem("amos.fp."+user)}catch(x){}toast("Empreinte désactivée");draw()}else fpEnroll().then(draw,draw)}))+
+    var t=tok(user);
+    return sec("Compte en ligne")+list(info("État",t?"Synchronisé"+(CL.last?" · "+ago(CL.last):""):(navigator.onLine?"Pas encore connecté":"Hors ligne")),
+        t?bt("syn","Synchroniser maintenant","Notes, tâches, dessin, apparence, tournages, mots",function(){CL.last=0;cloudPull().then(function(){toast("Synchronisé");draw()})}):'',
+        t?bt("out","Déconnecter "+USERS[user].name+" de cet appareil","Les données restent en ligne",function(){rpc("amos_logout",{p_token:t});try{localStorage.removeItem("amos.cloud.tok."+user)}catch(e){}toast("Déconnecté");draw()}):'<div class="note" style="margin:0">Déverrouille avec ton code quand tu es connecté à internet pour lier ce profil.</div>')+
+      sec("Profil")+list(bt("cp","Changer mon code","",function(){changePin()}),tg("fp","Déverrouiller avec l'empreinte",fpSupported()?"Capteur du téléphone":(N&&nget("biometricAvailable")==="none"?"Ajoute d'abord une empreinte dans Android":"Non disponible ici"),!!S.get("fp."+user,null),function(on){if(!on){try{localStorage.removeItem("amos.fp."+user)}catch(x){}toast("Empreinte désactivée");draw()}else fpEnroll().then(draw,draw)}))+
       sec("Verrouillage")+list(ch("al","Verrouillage auto",[[0,"Jamais"],[1,"1 min"],[5,"5 min"],[15,"15 min"]],gb("autolock",0),function(v){S.set("autolock",+v)}),
         tg("loh","Verrouiller quand l'écran s'éteint","",gb("lockOnHide",!!N),function(on){S.set("lockOnHide",on)}),
         tg("sc","Raccourcis lampe et caméra","Sur l'écran verrouillé",gb("shortcuts",true),function(on){S.set("shortcuts",on);applyPrefs()}),
@@ -1045,23 +1147,32 @@ function askPin(){
   if(hasFp){$("pinS").textContent="Touche le capteur ou entre ton code";fpCheck()}
   keypad($("pinP"),$("pinD"),function(c){
     if(pinMode!=="unlock")return;
-    if(hashPin(c)===S.get("pin."+user,"")){$("pin").className="";pinMode=null;unlock()}
-    else{shake($("pinD"));$("pinS").textContent="Code incorrect"}
+    var u0=user;
+    if(hashPin(c)===S.get("pin."+user,"")){$("pin").className="";pinMode=null;unlock();
+      if(!tok(u0))cloudAuth(u0,c).then(function(r){if(r.ok)toast("Profil "+USERS[u0].name+" synchronisé");else if(r.err==="mauvais code")toast("Ton code en ligne est différent : utilise-le pour synchroniser")})}
+    else{$("pinS").textContent="Vérification…";cloudAuth(u0,c).then(function(r){
+      if(pinMode!=="unlock")return;
+      if(r.ok){$("pin").className="";pinMode=null;unlock()}
+      else{shake($("pinD"));$("pinS").textContent=r.err==="bloqué"?"Trop d'essais, réessaie dans 15 min":"Code incorrect"}})}
   });
 }
 $("pinCancel").addEventListener("click",function(){$("pin").className="";pinMode=null});
 
 /* changer le code (depuis Réglages) */
 function changePin(){
-  var step=0,first="";
+  var step=0,first="",old="";
   $("fpBtn").className="";
   $("pinT").textContent="Code actuel";$("pinS").textContent=USERS[user].name;
   $("pin").className="show";pinMode="change";
   keypad($("pinP"),$("pinD"),function(c){
-    if(step===0){if(hashPin(c)!==S.get("pin."+user,"")){shake($("pinD"));$("pinS").textContent="Code incorrect";return}step=1;$("pinT").textContent="Nouveau code";$("pinS").textContent="4 chiffres"}
+    if(step===0){if(hashPin(c)!==S.get("pin."+user,"")){shake($("pinD"));$("pinS").textContent="Code incorrect";return}old=c;step=1;$("pinT").textContent="Nouveau code";$("pinS").textContent="4 chiffres"}
     else if(step===1){first=c;step=2;$("pinT").textContent="Confirme le code";$("pinS").textContent="Encore une fois"}
     else{if(c!==first){shake($("pinD"));step=1;$("pinT").textContent="Nouveau code";$("pinS").textContent="Les codes ne correspondaient pas";return}
-      S.set("pin."+user,hashPin(c));$("pin").className="";pinMode=null;toast("Code modifié")}
+      var u0=user;
+      if(tok(u0)){$("pinS").textContent="Enregistrement…";rpc("amos_change_pin",{p_token:tok(u0),p_old:old,p_new:c}).then(function(r){
+          if(r&&r.ok){S.set("pin."+u0,hashPin(c));$("pin").className="";pinMode=null;toast("Code modifié sur tous tes appareils")}
+          else{shake($("pinD"));$("pinS").textContent="Erreur : "+((r&&r.error)||"?")}},function(){shake($("pinD"));$("pinS").textContent="Il faut internet pour changer le code"});return}
+      S.set("pin."+u0,hashPin(c));$("pin").className="";pinMode=null;toast("Code modifié")}
   });
 }
 
@@ -1506,17 +1617,33 @@ function runSetup(){
     var iv=setInterval(function(){if(!document.getElementById("hl")){clearInterval(iv);return}i=(i+1)%w.length;write()},3900);
     on("go",function(){clearInterval(iv);intro()});
   }
+  var ST={};
   function intro(){
-    render(steps(1)+'<h1>Deux profils</h1><p>Maël et Abel ont chacun leurs notes, leurs tâches, leur fond d\'écran et leur code. Les tournages et les mots sont partagés.</p><button class="cta" id="go">Créer les codes</button>');
-    on("go",function(){idx=0;pin()});
+    render(steps(1)+'<h1>Deux profils</h1><p>Maël et Abel ont chacun leurs notes, leurs tâches, leur fond d\'écran et leur code. Tout est synchronisé en ligne ; les tournages et les mots sont partagés.</p><button class="cta" id="go">Continuer</button>');
+    on("go",function(){$("go").textContent="Connexion…";
+      var fin=function(){idx=0;pin()};
+      if(!navigator.onLine){fin();return}
+      rpc("amos_status").then(function(st){ST=st||{};fin()},fin)});
   }
+  function login(){
+    var u=USERS[order[idx]];
+    render(steps(2+idx)+'<span class="av" style="width:72px;height:72px;font-size:32px;background:'+u.color+'">'+u.name[0]+'</span><div class="ptitle" style="margin-top:16px" id="sT">Code de '+u.name+'</div><div class="psub" id="sS">Ce profil existe déjà : entre son code</div><div class="dots" id="sD"><i></i><i></i><i></i><i></i></div><div class="pad" id="sP"></div><button class="pill" id="skip" style="margin-top:14px">Pas sur cet appareil</button>');
+    var wait=false;
+    keypad($("sP"),$("sD"),function(c){if(wait)return;wait=true;$("sS").textContent="Vérification…";
+      cloudAuth(order[idx],c).then(function(r){wait=false;
+        if(r.ok){next();return}
+        shake($("sD"));$("sS").textContent=r.off?"Pas de connexion internet":r.err==="bloqué"?"Trop d'essais, réessaie dans 15 min":"Code incorrect"})});
+    on("skip",function(){next()});
+  }
+  function next(){idx++;if(idx<order.length)pin();else if(!S.get("pin.mael",null)&&!S.get("pin.abel",null)){idx=0;pin()}else install()}
   function pin(){
+    if(ST[order[idx]])return login();
     var u=USERS[order[idx]],first=null;
     render(steps(2+idx)+'<span class="av" style="width:72px;height:72px;font-size:32px;background:'+u.color+'">'+u.name[0]+'</span><div class="ptitle" style="margin-top:16px" id="sT">Code de '+u.name+'</div><div class="psub" id="sS">Choisis 4 chiffres</div><div class="dots" id="sD"><i></i><i></i><i></i><i></i></div><div class="pad" id="sP"></div>');
     keypad($("sP"),$("sD"),function(c){
       if(first===null){first=c;$("sT").textContent="Confirme le code";$("sS").textContent="Encore une fois"}
       else if(c!==first){first=null;shake($("sD"));$("sT").textContent="Code de "+u.name;$("sS").textContent="Les codes ne correspondaient pas"}
-      else{S.set("pin."+order[idx],hashPin(c));idx++;if(idx<order.length)pin();else install()}
+      else{var uu=order[idx];S.set("pin."+uu,hashPin(c));cloudAuth(uu,c);next()}
     });
   }
   function install(){
@@ -1541,7 +1668,8 @@ window.addEventListener("deviceorientation",function(e){if(raf||e.gamma===null)r
 /* ---------- démarrage ---------- */
 applyWall();applyPrefs();refreshHome();
 if(N){loadSys();renderLockNotifs();loadAndroidApps();applyBright()}
-if(!S.get("setup",null)||!S.get("pin.mael",null)||!S.get("pin.abel",null))runSetup();
+if(!S.get("setup",null)||(!S.get("pin.mael",null)&&!S.get("pin.abel",null)))runSetup();
+cloudLoop();setTimeout(cloudPull,800);
 $("bootV").textContent="A&M OS "+VERSION;
 function bootDone(){$("boot").className="gone"}
 setTimeout(bootDone,2600);window.__amosOk=1;$("boot").addEventListener("click",bootDone);

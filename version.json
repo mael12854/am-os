@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "date": "2026-12-17",
-  "notes": ["Apps ouvertes synchronisées avec les vraies apps du téléphone (avec le launcher 1.2)","Fermer une app la ferme vraiment","L'écran de verrouillage Android disparaît : seul celui d'A&M OS reste"]
+  "notes": ["Compte en ligne A&M : tes notes, tâches, dessin, apparence et tournages sont synchronisés entre tes appareils","Les Mots passent par internet : Abel reçoit ton mot sur son téléphone","Nouvel appareil : entre ton code et tout revient","Changer ton code le change partout"]
 }
